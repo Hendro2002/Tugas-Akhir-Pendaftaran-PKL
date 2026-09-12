@@ -1,0 +1,165 @@
+@extends('layouts.admin')
+
+@section('title', 'Penerimaan Peserta PKL')
+
+@section('content')
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0" style="color:#123B63;">Penerimaan Peserta PKL</h3>
+            <p class="text-muted mb-0" style="font-size:.875rem;">Validasi pendaftar PKL yang masuk.</p>
+        </div>
+    </div>
+
+    {{-- Alert flash --}}
+    @if (session('sukses'))
+        <div class="alert alert-success">{{ session('sukses') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
+    {{-- Tab --}}
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a class="nav-link {{ $tab === 'menunggu' ? 'active' : '' }}"
+               href="{{ route('penerimaan.index', ['tab' => 'menunggu']) }}">
+                Menunggu
+                <span class="badge rounded-pill text-bg-warning ms-1">{{ $countMenunggu }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ $tab === 'ditolak' ? 'active' : '' }}"
+               href="{{ route('penerimaan.index', ['tab' => 'ditolak']) }}">
+                Ditolak
+                <span class="badge rounded-pill text-bg-danger ms-1">{{ $countDitolak }}</span>
+            </a>
+        </li>
+    </ul>
+
+    {{-- Tabel --}}
+    <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background:#F7F9FC;">
+                    <tr>
+                        <th style="width:50px;">No</th>
+                        <th>Nama</th>
+                        <th>NIS</th>
+                        <th>Asal Sekolah</th>
+                        <th>Jurusan</th>
+                        <th>Email</th>
+                        <th style="width:220px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($peserta as $i => $p)
+                        <tr>
+                            <td>{{ $peserta->firstItem() + $i }}</td>
+                            <td class="fw-semibold">{{ $p->nama }}</td>
+                            <td>{{ $p->nis }}</td>
+                            <td>{{ $p->asal_sekolah }}</td>
+                            <td>{{ $p->jurusan }}</td>
+                            <td>{{ $p->email }}</td>
+                            <td>
+                                <a href="{{ route('penerimaan.show', $p->id_peserta_pkl) }}"
+                                   class="btn btn-sm btn-outline-secondary">Detail</a>
+
+                                @if ($tab === 'menunggu')
+                                    {{-- ACC: trigger modal konfirmasi --}}
+                                    <button type="button" class="btn btn-sm text-white"
+                                            style="background:#F47B20;"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalKonfirmasi"
+                                            data-action="{{ route('penerimaan.terima', $p->id_peserta_pkl) }}"
+                                            data-label="ACC"
+                                            data-nama="{{ $p->nama }}"
+                                            data-warna="success">
+                                        ACC
+                                    </button>
+
+                                    {{-- Tolak: trigger modal konfirmasi --}}
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalKonfirmasi"
+                                            data-action="{{ route('penerimaan.tolak', $p->id_peserta_pkl) }}"
+                                            data-label="Tolak"
+                                            data-nama="{{ $p->nama }}"
+                                            data-warna="danger">
+                                        Tolak
+                                    </button>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                @if ($tab === 'menunggu')
+                                    Belum ada data pendaftar.
+                                @else
+                                    Belum ada peserta ditolak.
+                                @endif
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- Pagination --}}
+    <div class="mt-3">
+        {{ $peserta->links() }}
+    </div>
+
+    {{-- Modal konfirmasi ACC/Tolak --}}
+    <div class="modal fade" id="modalKonfirmasi" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border:none; border-radius:14px;">
+                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+                    <h5 class="modal-title" id="modalJudul">Konfirmasi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="modalPesan">Yakin?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <form method="POST" id="formKonfirmasi">
+                        @csrf
+                        <button type="submit" class="btn" id="tombolKonfirmasi">Ya</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    // Isi modal konfirmasi sesuai tombol yang diklik
+    var modalKonfirmasi = document.getElementById('modalKonfirmasi');
+    modalKonfirmasi.addEventListener('show.bs.modal', function (event) {
+        var tombol = event.relatedTarget;
+        var action = tombol.getAttribute('data-action');
+        var label  = tombol.getAttribute('data-label');
+        var nama   = tombol.getAttribute('data-nama');
+        var warna  = tombol.getAttribute('data-warna');
+
+        document.getElementById('modalJudul').textContent = label + ' Peserta';
+        document.getElementById('modalPesan').textContent =
+            'Yakin ingin ' + label.toLowerCase() + ' pendaftar "' + nama + '"?';
+        document.getElementById('formKonfirmasi').setAttribute('action', action);
+
+        var btn = document.getElementById('tombolKonfirmasi');
+        btn.textContent = 'Ya, ' + label;
+        btn.className = 'btn btn-' + warna;
+        if (warna === 'success') {
+            btn.style.background = '#F47B20';
+            btn.style.borderColor = '#F47B20';
+        } else {
+            btn.style.background = '';
+            btn.style.borderColor = '';
+        }
+    });
+</script>
+@endpush

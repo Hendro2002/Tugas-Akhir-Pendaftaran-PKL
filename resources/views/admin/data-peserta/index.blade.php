@@ -1,0 +1,183 @@
+@extends('layouts.admin')
+
+@section('title', 'Data Peserta PKL')
+
+@section('content')
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0" style="color:#123B63;">Data Peserta PKL</h3>
+            <p class="text-muted mb-0" style="font-size:.875rem;">Peserta yang sudah diterima dan sedang menjalani PKL.</p>
+        </div>
+        <a href="{{ route('data-peserta.terhapus') }}" class="btn btn-outline-secondary btn-sm">
+            Data Terhapus
+        </a>
+    </div>
+
+    @if (session('sukses'))
+        <div class="alert alert-success">{{ session('sukses') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
+    {{-- Filter bar --}}
+    <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+        <div class="card-body p-3">
+            <form method="GET" action="{{ route('data-peserta.index') }}" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Cari</label>
+                    <input type="text" name="q" value="{{ request('q') }}"
+                           class="form-control form-control-sm" placeholder="Nama / NIS / sekolah">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Kolom Tanggal</label>
+                    <select name="kolom_tanggal" class="form-select form-select-sm">
+                        <option value="">-- Pilih --</option>
+                        <option value="tanggal_mulai_pkl" {{ request('kolom_tanggal') === 'tanggal_mulai_pkl' ? 'selected' : '' }}>Tanggal Mulai PKL</option>
+                        <option value="tanggal_selesai_pkl" {{ request('kolom_tanggal') === 'tanggal_selesai_pkl' ? 'selected' : '' }}>Tanggal Selesai PKL</option>
+                        <option value="created_at" {{ request('kolom_tanggal') === 'created_at' ? 'selected' : '' }}>Tanggal Daftar</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Dari</label>
+                    <input type="date" name="dari" value="{{ request('dari') }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Sampai</label>
+                    <input type="date" name="sampai" value="{{ request('sampai') }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm text-white flex-fill" style="background:#F47B20;">Cari</button>
+                    <a href="{{ route('data-peserta.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Export --}}
+    <div class="d-flex justify-content-end mb-2">
+        <a href="{{ route('data-peserta.export', request()->query()) }}"
+           class="btn btn-sm btn-success">
+            Export Excel
+        </a>
+    </div>
+
+    {{-- Tabel --}}
+    <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background:#F7F9FC;">
+                    <tr>
+                        <th style="width:50px;">No</th>
+                        <th style="width:70px;">Foto</th>
+                        <th>Nama</th>
+                        <th>NIS</th>
+                        <th>Asal Sekolah</th>
+                        <th>Mulai PKL</th>
+                        <th>Selesai PKL</th>
+                        <th>Status PKL</th>
+                        <th style="width:260px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($peserta as $i => $p)
+                        <tr>
+                            <td>{{ $peserta->firstItem() + $i }}</td>
+                            <td>
+                                <img src="{{ route('admin.foto', $p->id_peserta_pkl) }}"
+                                     alt="Foto {{ $p->nama }}"
+                                     width="40" height="40"
+                                     style="object-fit:cover; border-radius:50%;">
+                            </td>
+                            <td class="fw-semibold">{{ $p->nama }}</td>
+                            <td>{{ $p->nis }}</td>
+                            <td>{{ $p->asal_sekolah }}</td>
+                            <td>{{ $p->tanggal_mulai_pkl?->format('d-m-Y') ?? '—' }}</td>
+                            <td>{{ $p->tanggal_selesai_pkl?->format('d-m-Y') ?? '—' }}</td>
+                            <td>
+                                @if ($p->status_pkl === 'belum_mulai')
+                                    <span class="badge text-bg-secondary">Belum Mulai</span>
+                                @elseif ($p->status_pkl === 'berlangsung')
+                                    <span class="badge" style="background:#123B63;">Berlangsung</span>
+                                @else
+                                    <span class="badge text-bg-success">Selesai</span>
+                                @endif
+                            </td>
+                            <td>
+                                <a href="{{ route('data-peserta.edit', $p->id_peserta_pkl) }}"
+                                   class="btn btn-sm btn-outline-secondary">Edit</a>
+
+                                {{-- Tombol Buat Sertifikat: disabled, fitur menyusul di Sprint 7 --}}
+                                <button type="button" class="btn btn-sm" style="background:#e9ecef; color:#6c757d;"
+                                        disabled
+                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                        title="Fitur ini tersedia di Sprint 7">
+                                    Buat Sertifikat
+                                </button>
+
+                                <button type="button" class="btn btn-sm btn-danger"
+                                        data-bs-toggle="modal" data-bs-target="#modalHapus"
+                                        data-action="{{ route('data-peserta.destroy', $p->id_peserta_pkl) }}"
+                                        data-nama="{{ $p->nama }}">
+                                    Hapus
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                Belum ada peserta yang diterima.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        {{ $peserta->links() }}
+    </div>
+
+    {{-- Modal konfirmasi hapus (soft delete) --}}
+    <div class="modal fade" id="modalHapus" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border:none; border-radius:14px;">
+                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+                    <h5 class="modal-title">Hapus Peserta</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="pesanHapus">Yakin?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <form method="POST" id="formHapus">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    // Isi modal hapus sesuai tombol yang diklik
+    var modalHapus = document.getElementById('modalHapus');
+    modalHapus.addEventListener('show.bs.modal', function (event) {
+        var tombol = event.relatedTarget;
+        document.getElementById('pesanHapus').textContent =
+            'Yakin ingin menghapus peserta "' + tombol.getAttribute('data-nama') + '"? Data bisa dikembalikan lewat halaman Data Terhapus.';
+        document.getElementById('formHapus').setAttribute('action', tombol.getAttribute('data-action'));
+    });
+
+    // Aktifkan tooltip bootstrap
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (el) {
+        return new bootstrap.Tooltip(el);
+    });
+</script>
+@endpush

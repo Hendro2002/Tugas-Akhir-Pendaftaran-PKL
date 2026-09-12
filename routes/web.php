@@ -1,29 +1,57 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DataPesertaController;
+use App\Http\Controllers\FotoController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PenerimaanPesertaController;
 use Illuminate\Support\Facades\Route;
 
-// Route publik
-Route::get('/', function () {
-    return view('welcome');
+// ===== Route publik (peserta, tanpa login) =====
+Route::get('/', [HomeController::class, 'index'])->name('landing');
+
+Route::get('/pendaftaran', [PendaftaranController::class, 'create'])->name('pendaftaran.create');
+Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
+
+// ===== Route autentikasi admin =====
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
 });
 
-Route::get('/pendaftaran', function () {
-    return 'Halaman pendaftaran - Sprint 3';
-});
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-// Route admin (memerlukan autentikasi)
+// ===== Route admin (wajib login) =====
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-        return 'Dashboard Admin - Sprint 2';
-    });
+        return view('admin.dashboard');
+    })->name('dashboard');
 
-    Route::get('/penerimaan-peserta', function () {
-        return 'Penerimaan Peserta PKL - Sprint 4';
-    });
+    // Modul Penerimaan Peserta PKL (Sprint 4)
+    Route::get('/penerimaan-peserta', [PenerimaanPesertaController::class, 'index'])
+        ->name('penerimaan.index');
+    Route::get('/penerimaan-peserta/{id}', [PenerimaanPesertaController::class, 'show'])
+        ->name('penerimaan.show');
+    Route::post('/penerimaan-peserta/{id}/terima', [PenerimaanPesertaController::class, 'terima'])
+        ->name('penerimaan.terima');
+    Route::post('/penerimaan-peserta/{id}/tolak', [PenerimaanPesertaController::class, 'tolak'])
+        ->name('penerimaan.tolak');
 
-    Route::get('/data-peserta', function () {
-        return 'Data Peserta PKL - Sprint 5';
-    });
+    // Foto peserta (terproteksi login admin)
+    Route::get('/foto-peserta/{id}', [FotoController::class, 'show'])->name('admin.foto');
+
+    // Modul Data Peserta PKL (Sprint 5)
+    Route::get('/data-peserta', [DataPesertaController::class, 'index'])->name('data-peserta.index');
+    Route::get('/data-peserta/export', [DataPesertaController::class, 'export'])->name('data-peserta.export');
+    Route::get('/data-peserta/terhapus', [DataPesertaController::class, 'terhapus'])->name('data-peserta.terhapus');
+    Route::get('/data-peserta/{id}/edit', [DataPesertaController::class, 'edit'])->name('data-peserta.edit');
+    Route::put('/data-peserta/{id}', [DataPesertaController::class, 'update'])->name('data-peserta.update');
+    Route::delete('/data-peserta/{id}', [DataPesertaController::class, 'destroy'])->name('data-peserta.destroy');
+    Route::post('/data-peserta/{id}/restore', [DataPesertaController::class, 'restore'])->name('data-peserta.restore');
+    Route::delete('/data-peserta/{id}/hapus-permanen', [DataPesertaController::class, 'hapusPermanen'])->name('data-peserta.hapus-permanen');
 
     Route::get('/sertifikat', function () {
         return 'Pembuatan Sertifikat - Sprint 7';
