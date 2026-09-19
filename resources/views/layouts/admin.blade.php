@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -59,6 +60,7 @@
     </style>
     @stack('styles')
 </head>
+
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-admin">
@@ -73,23 +75,23 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/dashboard') ? 'active' : '' }}"
-                           href="{{ route('dashboard') }}">Dashboard</a>
+                            href="{{ route('dashboard') }}">Dashboard</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/penerimaan-peserta') ? 'active' : '' }}"
-                           href="/admin/penerimaan-peserta">Penerimaan Peserta</a>
+                            href="/admin/penerimaan-peserta">Penerimaan Peserta</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/data-peserta') ? 'active' : '' }}"
-                           href="/admin/data-peserta">Data Peserta</a>
+                            href="/admin/data-peserta">Data Peserta</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/sertifikat') ? 'active' : '' }}"
-                           href="/admin/sertifikat">Sertifikat</a>
+                            href="/admin/sertifikat">Sertifikat</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/pengaturan') ? 'active' : '' }}"
-                           href="/admin/pengaturan">Pengaturan</a>
+                            href="/admin/pengaturan">Pengaturan</a>
                     </li>
                 </ul>
 
@@ -120,6 +122,23 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {{-- Proteksi klik ganda: disable tombol submit saat form sedang dikirim --}}
+    <script>
+        document.addEventListener('submit', function(event) {
+            var form = event.target;
+            if (form.tagName !== 'FORM') return;
+
+            var tombol = form.querySelector('button[type="submit"], button:not([type])');
+            if (!tombol || tombol.disabled) return;
+
+            tombol.disabled = true;
+            tombol.dataset.teksAsli = tombol.innerHTML;
+            tombol.innerHTML = 'Memproses...';
+        });
+    </script>
+
     @stack('scripts')
 </body>
+
 </html>

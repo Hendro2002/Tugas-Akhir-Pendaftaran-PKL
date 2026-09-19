@@ -22,14 +22,14 @@
     <ul class="nav nav-tabs mb-3">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'menunggu' ? 'active' : '' }}"
-               href="{{ route('penerimaan.index', ['tab' => 'menunggu']) }}">
+                href="{{ route('penerimaan.index', ['tab' => 'menunggu']) }}">
                 Menunggu
                 <span class="badge rounded-pill text-bg-warning ms-1">{{ $countMenunggu }}</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'ditolak' ? 'active' : '' }}"
-               href="{{ route('penerimaan.index', ['tab' => 'ditolak']) }}">
+                href="{{ route('penerimaan.index', ['tab' => 'ditolak']) }}">
                 Ditolak
                 <span class="badge rounded-pill text-bg-danger ms-1">{{ $countDitolak }}</span>
             </a>
@@ -62,29 +62,22 @@
                             <td>{{ $p->email }}</td>
                             <td>
                                 <a href="{{ route('penerimaan.show', $p->id_peserta_pkl) }}"
-                                   class="btn btn-sm btn-outline-secondary">Detail</a>
+                                    class="btn btn-sm btn-outline-secondary">Detail</a>
 
                                 @if ($tab === 'menunggu')
                                     {{-- ACC: trigger modal konfirmasi --}}
-                                    <button type="button" class="btn btn-sm text-white"
-                                            style="background:#F47B20;"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalKonfirmasi"
-                                            data-action="{{ route('penerimaan.terima', $p->id_peserta_pkl) }}"
-                                            data-label="ACC"
-                                            data-nama="{{ $p->nama }}"
-                                            data-warna="success">
+                                    <button type="button" class="btn btn-sm text-white" style="background:#F47B20;"
+                                        data-bs-toggle="modal" data-bs-target="#modalKonfirmasi"
+                                        data-action="{{ route('penerimaan.terima', $p->id_peserta_pkl) }}" data-label="ACC"
+                                        data-nama="{{ $p->nama }}" data-warna="success">
                                         ACC
                                     </button>
 
                                     {{-- Tolak: trigger modal konfirmasi --}}
-                                    <button type="button" class="btn btn-sm btn-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalKonfirmasi"
-                                            data-action="{{ route('penerimaan.tolak', $p->id_peserta_pkl) }}"
-                                            data-label="Tolak"
-                                            data-nama="{{ $p->nama }}"
-                                            data-warna="danger">
+                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                        data-bs-target="#modalKonfirmasi"
+                                        data-action="{{ route('penerimaan.tolak', $p->id_peserta_pkl) }}"
+                                        data-label="Tolak" data-nama="{{ $p->nama }}" data-warna="danger">
                                         Tolak
                                     </button>
                                 @endif
@@ -135,31 +128,34 @@
 @endsection
 
 @push('scripts')
-<script>
-    // Isi modal konfirmasi sesuai tombol yang diklik
-    var modalKonfirmasi = document.getElementById('modalKonfirmasi');
-    modalKonfirmasi.addEventListener('show.bs.modal', function (event) {
-        var tombol = event.relatedTarget;
-        var action = tombol.getAttribute('data-action');
-        var label  = tombol.getAttribute('data-label');
-        var nama   = tombol.getAttribute('data-nama');
-        var warna  = tombol.getAttribute('data-warna');
+    <script>
+        // Isi modal konfirmasi sesuai tombol yang diklik
+        var modalKonfirmasi = document.getElementById('modalKonfirmasi');
+        modalKonfirmasi.addEventListener('show.bs.modal', function(event) {
+            var tombol = event.relatedTarget;
+            var action = tombol.getAttribute('data-action');
+            var label = tombol.getAttribute('data-label');
+            var nama = tombol.getAttribute('data-nama');
+            var warna = tombol.getAttribute('data-warna');
 
-        document.getElementById('modalJudul').textContent = label + ' Peserta';
-        document.getElementById('modalPesan').textContent =
-            'Yakin ingin ' + label.toLowerCase() + ' pendaftar "' + nama + '"?';
-        document.getElementById('formKonfirmasi').setAttribute('action', action);
+            document.getElementById('modalJudul').textContent = label + ' Peserta';
+            document.getElementById('modalPesan').textContent =
+                'Yakin ingin ' + label.toLowerCase() + ' pendaftar "' + nama + '"?';
+            document.getElementById('formKonfirmasi').setAttribute('action', action);
 
-        var btn = document.getElementById('tombolKonfirmasi');
-        btn.textContent = 'Ya, ' + label;
-        btn.className = 'btn btn-' + warna;
-        if (warna === 'success') {
-            btn.style.background = '#F47B20';
-            btn.style.borderColor = '#F47B20';
-        } else {
-            btn.style.background = '';
-            btn.style.borderColor = '';
-        }
-    });
-</script>
+            var btn = document.getElementById('tombolKonfirmasi');
+            btn.textContent = 'Ya, ' + label;
+            btn.className = 'btn btn-' + warna;
+            if (warna === 'success') {
+                btn.style.background = '#F47B20';
+                btn.style.borderColor = '#F47B20';
+            } else {
+                btn.style.background = '';
+                btn.style.borderColor = '';
+            }
+
+            // Reset kondisi tombol (bisa terklik lagi) tiap modal dibuka
+            btn.disabled = false;
+        });
+    </script>
 @endpush

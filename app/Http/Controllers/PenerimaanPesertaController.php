@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\StatusPendaftaranBerubah;
 use App\Models\PesertaPkl;
 use Illuminate\Http\Request;
 
@@ -71,6 +72,9 @@ class PenerimaanPesertaController extends Controller
 
         $peserta->update(['status_pendaftaran' => 'diterima']);
 
+        // Picu notifikasi otomatis (email + WhatsApp) lewat queue
+        StatusPendaftaranBerubah::dispatch($peserta, 'diterima');
+
         return redirect()
             ->route('penerimaan.index')
             ->with('sukses', 'Peserta "' . $peserta->nama . '" berhasil diterima.');
@@ -90,6 +94,9 @@ class PenerimaanPesertaController extends Controller
         }
 
         $peserta->update(['status_pendaftaran' => 'ditolak']);
+
+        // Picu notifikasi otomatis (email + WhatsApp) lewat queue
+        StatusPendaftaranBerubah::dispatch($peserta, 'ditolak');
 
         return redirect()
             ->route('penerimaan.index')

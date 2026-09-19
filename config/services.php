@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Integrasi WhatsApp Fonnte (token & url ada di .env)
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'url' => env('FONNTE_URL', 'https://api.fonnte.com/send'),
+    ],
+
 ];

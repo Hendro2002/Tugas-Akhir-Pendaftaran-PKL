@@ -5,6 +5,7 @@ use App\Http\Controllers\DataPesertaController;
 use App\Http\Controllers\FotoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PenerimaanPesertaController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,7 +58,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         return 'Pembuatan Sertifikat - Sprint 7';
     });
 
-    Route::get('/pengaturan', function () {
-        return 'Pengaturan Aplikasi - Sprint 6';
-    });
+    // Modul Pengaturan Aplikasi (Sprint 6)
+    Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan/username', [PengaturanController::class, 'updateUsername'])->name('pengaturan.username');
+    Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
 });
