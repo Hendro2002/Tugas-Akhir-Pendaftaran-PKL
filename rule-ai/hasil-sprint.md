@@ -3,8 +3,8 @@
 Dokumen ini merangkum hasil pengerjaan setiap sprint beserta daftar file yang
 dibuat dan diubah. Mengacu pada rencana 8 sprint pada BAB 3 (rule-ai.md).
 
-**Status terakhir diperbarui:** 19 September 2026
-**Sprint tercapai:** Sprint 1 – Sprint 6
+**Status terakhir diperbarui:** 23 September 2026
+**Sprint tercapai:** Sprint 1 – Sprint 7
 
 ---
 
@@ -246,34 +246,103 @@ dijalankan dua kali.
 
 ## Sprint 7 — Pembuatan & Pengiriman Sertifikat
 
-**Status:** BELUM DIMULAI
+**Status:** SELESAI (bagian inti). Notifikasi Jadwal PKL & tombol Kirim **DITUNDA**
+menunggu konfirmasi.
 
-Rencana (dari rule-ai.md):
+### Hasil
 
-- Modul **Pembuatan Sertifikat** (tanpa tombol "Tambah" — sertifikat baru hanya
-  lewat tombol **Buat Sertifikat** dari Data Peserta PKL).
-- Field auto-fill dari data peserta: nama, tempat_lahir, tanggal_lahir, nis,
-  asal_sekolah, email, telepon, tanggal_mulai_pkl, tanggal_selesai_pkl.
-- Field manual: `mata_pelajaran1`–`mata_pelajaran5` & `hasil1`–`hasil5`
-  (1 wajib, 2–5 opsional), `nomor_sertifikat` diisi manual admin.
-- Tombol per baris: Lihat, Edit, Hapus (**hard delete**), **Cetak** (PDF DomPDF),
-  **Kirim** (link download bertoken via Email + WhatsApp).
+- Modul **Pembuatan Sertifikat** selesai. Sertifikat baru hanya bisa dibuat lewat
+  tombol **Buat Sertifikat** di Data Peserta PKL (tidak ada tombol "Tambah").
+- Field auto-fill read-only dari data peserta: nama, tempat_lahir, tanggal_lahir,
+  nis, asal_sekolah, email, telepon, tanggal_mulai_pkl, tanggal_selesai_pkl.
+- Field manual: `nomor_sertifikat`, `tanggal_terbit`, `mata_pelajaran1`–5 &
+  `hasil1`–5 (1 wajib, 2–5 opsional). Keterangan nilai terisi otomatis.
+- **3 tombol cetak** per sertifikat (sesuai spesifikasi), semuanya memakai
+  `window.print()` (dicetak lewat dialog print browser, bukan download PDF):
+    - **Cetak** → halaman HTML **2 halaman A4 landscape** (depan + daftar nilai),
+      halaman depan memakai background `public/img/sertifikat.webp`.
+    - **Print Depan** → halaman HTML `window.print()`, hanya teks saja (kertas
+      fisik sudah didesain, jadi tidak perlu background/foto).
+    - **Print Nilai** → halaman HTML `window.print()` untuk halaman daftar nilai.
+- **Halaman Lihat (show)** memuat **preview iframe** seluruh sertifikat (depan
+    - background + daftar nilai) sebelum dicetak.
+- Tombol per baris: Lihat, Edit, Hapus (**hard delete**), Cetak, Print Depan,
+  Print Nilai.
 - Export Excel data sertifikat (filter tanggal + search).
-- Aktifkan tombol **Buat Sertifikat** di modul Data Peserta PKL.
-- **Notifikasi Jadwal PKL** (tambahan, disepakati): saat admin mengisi/mengubah
-  `tanggal_mulai_pkl` di form Edit Data Peserta, kirim email + WhatsApp berisi
-  jadwal mulai & selesai PKL ke peserta.
-    - Pakai pola yang sama: Event `JadwalPklDitentukan` → Listener → Job.
-    - **Wajib guard perubahan:** notifikasi hanya dikirim jika
-      `tanggal_mulai_pkl` benar-benar berubah dari nilai lama (cek
-      `isDirty()`/nilai asli sebelum `update()`). Tujuannya mencegah WA terkirim
-      ulang saat admin hanya mengubah field lain (misal alamat).
-    - **Jangan daftarkan EventServiceProvider manual** di `bootstrap/providers.php`
-      — andalkan auto-discovery Laravel (lihat catatan bug Sprint 6).
-    - Template email & WA: tanggal mulai, tanggal selesai, status PKL, dan
-      kontak admin Elmuna.
-    - Catatan: notifikasi dikirim **saat admin mengisi tanggal**, bukan pengingat
-      otomatis H-1 (butuh scheduler/cron yang terbatas di shared hosting).
+- **Sertifikat = snapshot** — data peserta disalin ke `tb_sertifikat_pkl`, tidak
+  ada FK ke `tb_peserta_pkl` (sesuai rule-ai.md).
+
+### Catatan teknis
+
+- **Alur cetak mengikuti pola repo referensi UMNU**: tombol cetak membuka
+  halaman HTML lalu memanggil `window.print()`, bukan generate PDF. Background
+  sertifikat memakai `background-image: url(asset('img/sertifikat.webp'))` +
+  `-webkit-print-color-adjust: exact` di `@media print`.
+- **Print guard**: halaman cetak hanya auto `window.print()` saat dibuka langsung
+  (`window.self === window.top`). Saat dibuka sebagai iframe preview di halaman
+  Lihat (`?preview=1`), auto-print dimatikan agar tidak menumpuk dialog print.
+- **Halaman depan cetak memakai background `sertifikat.webp`**; Print Depan tetap
+  polos karena kertas fisik sudah didesain.
+- **Tanda tangan di-hardcode**: `public/img/tanda_tangan.webp` (MUHDORI) di
+  halaman depan, `public/img/tanda_tangan-2.webp` (SITI SUGIHATI) di halaman nilai.
+- **Field `hasil` tetap string** di database, tapi divalidasi `numeric`.
+- **Konversi nilai**: ≥86 Memuaskan, 75–85 Baik, 65–74 Cukup, 55–64 Kurang,
+  lainnya Tidak Lulus.
+- **Bug `date::format()` di get_errors adalah false positive** — runtime aman.
+
+### File dibuat
+
+| File                                                     | Keterangan                                                                                    |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `app/Http/Controllers/SertifikatPklController.php`       | index, create, store, show, edit, update, destroy, cetak, cetakPrintDepan, cetakNilai, export |
+| `app/Http/Requests/SertifikatRequest.php`                | Validasi + pesan Bahasa Indonesia                                                             |
+| `resources/views/admin/sertifikat/index.blade.php`       | Daftar sertifikat + filter + Export Excel                                                     |
+| `resources/views/admin/sertifikat/create.blade.php`      | Form buat sertifikat (auto-fill peserta)                                                      |
+| `resources/views/admin/sertifikat/show.blade.php`        | Detail sertifikat                                                                             |
+| `resources/views/admin/sertifikat/edit.blade.php`        | Form edit sertifikat                                                                          |
+| `resources/views/admin/sertifikat/cetak-print.blade.php` | HTML 2 halaman (depan + nilai) untuk `window.print()`                                         |
+| `resources/views/admin/sertifikat/_nilai.blade.php`      | Partial daftar nilai (dipakai cetak print & print nilai)                                      |
+| `resources/views/admin/sertifikat/print-depan.blade.php` | HTML untuk `window.print()` halaman depan                                                     |
+| `resources/views/admin/sertifikat/print-nilai.blade.php` | HTML untuk `window.print()` halaman nilai                                                     |
+| `public/img/sertifikat.webp`                             | Background sertifikat (halaman depan cetak)                                                   |
+| `public/img/tanda_tangan.webp`                           | Tanda tangan MUHDORI (halaman depan)                                                          |
+| `public/img/tanda_tangan-2.webp`                         | Tanda tangan SITI SUGIHATI (halaman nilai)                                                    |
+
+### File diubah
+
+| File                                                 | Keterangan                         |
+| ---------------------------------------------------- | ---------------------------------- |
+| `routes/web.php`                                     | 11 route sertifikat di group admin |
+| `resources/views/admin/data-peserta/index.blade.php` | Tombol Buat Sertifikat per baris   |
+
+### File dihapus
+
+| File                                               | Keterangan                                                                    |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `resources/views/admin/sertifikat/cetak.blade.php` | Template PDF lama, tak terpakai setelah `cetak()` berubah ke `window.print()` |
+
+### Pengujian (23 Sep 2026)
+
+- Buat sertifikat dari Data Peserta → sukses, muncul di index.
+- **Cetak** → halaman HTML 2 halaman A4 landscape, background `sertifikat.webp`
+  tampil di halaman depan, tanda tangan tampil, `window.print()` ada, toolbar
+  "Cetak Halaman Ini" ada.
+- **Preview di halaman Lihat** → iframe memuat halaman cetak lengkap (depan +
+  background + daftar nilai), auto-print tidak ikut aktif di iframe.
+- **Print Depan** → 200 OK, `window.print()` ada.
+- **Print Nilai** → 200 OK, `window.print()` ada.
+- **Export Excel** → `application/vnd.openxmlformats…`, `file` = Microsoft Excel 2007+.
+- **Show** → 200 OK, data sesuai.
+- **Edit + Simpan** → sukses, perubahan tersimpan, redirect ke index.
+- **Hapus (modal, hard delete)** → sukses, data hilang dari index.
+
+### DITUNDA (menunggu konfirmasi)
+
+- **Tombol Kirim** — kirim link download bertoken via Email + WhatsApp,
+  update `tanggal_kirim` & `status_kirim`, plus route publik `/sertifikat/{token}`.
+- **Notifikasi Jadwal PKL** — Event `JadwalPklDitentukan` → Listener → Job,
+  dengan guard `isDirty('tanggal_mulai_pkl')` di `DataPesertaController@update`.
+  Jangan daftarkan EventServiceProvider manual (lihat catatan bug Sprint 6).
 
 ---
 

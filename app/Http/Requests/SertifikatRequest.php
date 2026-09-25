@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class SertifikatRequest extends FormRequest
+{
+    /**
+     * Hanya admin (sudah login) yang boleh mengelola sertifikat.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Validasi data sertifikat.
+     *
+     * Field hasil sengaja divalidasi "numeric" (bukan integer) supaya
+     * tetap bisa menampung nilai dalam bentuk string di database,
+     * tapi isinya dipastikan angka.
+     */
+    public function rules(): array
+    {
+        return [
+            'nomor_sertifikat' => 'required|string|max:100',
+            'nama' => 'required|string|max:255',
+            'tempat_lahir' => 'required|string|max:255',
+            'tanggal_lahir' => 'required|date',
+            'nis' => 'required|string|max:50',
+            'asal_sekolah' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'telepon' => 'required|string|max:20',
+            'tanggal_mulai_pkl' => 'required|date',
+            'tanggal_selesai_pkl' => 'required|date|after_or_equal:tanggal_mulai_pkl',
+            'tanggal_terbit' => 'required|date',
+
+            // Mata pelajaran & hasil: wajib minimal 1, sisanya opsional
+            'mata_pelajaran1' => 'required|string|max:100',
+            'hasil1' => 'required|numeric',
+            'mata_pelajaran2' => 'nullable|string|max:100',
+            'hasil2' => 'nullable|numeric',
+            'mata_pelajaran3' => 'nullable|string|max:100',
+            'hasil3' => 'nullable|numeric',
+            'mata_pelajaran4' => 'nullable|string|max:100',
+            'hasil4' => 'nullable|numeric',
+            'mata_pelajaran5' => 'nullable|string|max:100',
+            'hasil5' => 'nullable|numeric',
+        ];
+    }
+
+    /**
+     * Pesan error Bahasa Indonesia.
+     */
+    public function messages(): array
+    {
+        return [
+            'nomor_sertifikat.required' => 'Nomor sertifikat wajib diisi.',
+            'nomor_sertifikat.max' => 'Nomor sertifikat maksimal 100 karakter.',
+
+            'nama.required' => 'Nama wajib diisi.',
+            'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+            'tanggal_lahir.date' => 'Format tanggal lahir tidak valid.',
+            'nis.required' => 'NIS wajib diisi.',
+            'asal_sekolah.required' => 'Asal sekolah wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'telepon.required' => 'No. telepon wajib diisi.',
+
+            'tanggal_mulai_pkl.required' => 'Tanggal mulai PKL wajib diisi.',
+            'tanggal_selesai_pkl.required' => 'Tanggal selesai PKL wajib diisi.',
+            'tanggal_selesai_pkl.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
+            'tanggal_terbit.required' => 'Tanggal terbit wajib diisi.',
+            'tanggal_terbit.date' => 'Format tanggal terbit tidak valid.',
+
+            'mata_pelajaran1.required' => 'Mata pelajaran 1 wajib diisi.',
+            'hasil1.required' => 'Nilai 1 wajib diisi.',
+            'hasil1.numeric' => 'Nilai harus berupa angka.',
+            'hasil2.numeric' => 'Nilai harus berupa angka.',
+            'hasil3.numeric' => 'Nilai harus berupa angka.',
+            'hasil4.numeric' => 'Nilai harus berupa angka.',
+            'hasil5.numeric' => 'Nilai harus berupa angka.',
+        ];
+    }
+}

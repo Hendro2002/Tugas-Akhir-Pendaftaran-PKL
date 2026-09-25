@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PenerimaanPesertaController;
+use App\Http\Controllers\SertifikatPklController;
 use Illuminate\Support\Facades\Route;
 
 // ===== Route publik (peserta, tanpa login) =====
@@ -54,9 +55,29 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/data-peserta/{id}/restore', [DataPesertaController::class, 'restore'])->name('data-peserta.restore');
     Route::delete('/data-peserta/{id}/hapus-permanen', [DataPesertaController::class, 'hapusPermanen'])->name('data-peserta.hapus-permanen');
 
-    Route::get('/sertifikat', function () {
-        return 'Pembuatan Sertifikat - Sprint 7';
-    });
+    // Modul Pembuatan Sertifikat (Sprint 7)
+    Route::get('/sertifikat', [SertifikatPklController::class, 'index'])
+        ->name('sertifikat.index');
+    Route::get('/sertifikat/export', [SertifikatPklController::class, 'export'])
+        ->name('sertifikat.export');
+    Route::get('/sertifikat/buat/{id_peserta}', [SertifikatPklController::class, 'create'])
+        ->name('sertifikat.create');
+    Route::post('/sertifikat/buat/{id_peserta}', [SertifikatPklController::class, 'store'])
+        ->name('sertifikat.store');
+    Route::get('/sertifikat/{id}', [SertifikatPklController::class, 'show'])
+        ->name('sertifikat.show');
+    Route::get('/sertifikat/{id}/edit', [SertifikatPklController::class, 'edit'])
+        ->name('sertifikat.edit');
+    Route::put('/sertifikat/{id}', [SertifikatPklController::class, 'update'])
+        ->name('sertifikat.update');
+    Route::delete('/sertifikat/{id}', [SertifikatPklController::class, 'destroy'])
+        ->name('sertifikat.destroy');
+    Route::get('/sertifikat/{id}/cetak', [SertifikatPklController::class, 'cetak'])
+        ->name('sertifikat.cetak');
+    Route::get('/sertifikat/{id}/cetak-print-depan', [SertifikatPklController::class, 'cetakPrintDepan'])
+        ->name('sertifikat.cetak-print-depan');
+    Route::get('/sertifikat/{id}/cetak-nilai', [SertifikatPklController::class, 'cetakNilai'])
+        ->name('sertifikat.cetak-nilai');
 
     // Modul Pengaturan Aplikasi (Sprint 6)
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
