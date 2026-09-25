@@ -278,6 +278,14 @@ menunggu konfirmasi.
   halaman HTML lalu memanggil `window.print()`, bukan generate PDF. Background
   sertifikat memakai `background-image: url(asset('img/sertifikat.webp'))` +
   `-webkit-print-color-adjust: exact` di `@media print`.
+- **Revisi 25 Sep**: `cetak-print.blade.php` dirombak mengikuti template
+  referensi UMNU — Bootstrap lokal (`/bootstrap-5.1.3-dist/`), class
+  `.background-custom` (297×210mm), kolom foto peserta (3×4cm), QR code
+  (`public/img/qr.webp`), tanda tangan MUHDORI. Halaman 2 (daftar nilai)
+  ditambahkan dengan `page-break-after: always` di halaman 1.
+- **Field disesuaikan dengan model**: `no_sertifikat` → `nomor_sertifikat`,
+  `program` dihapus (model tidak punya kolom itu), `mapel1`/`nilai1` →
+  `mata_pelajaran1`/`hasil1`. Icon `icon1.png` → `icon1.webp` (file aslinya webp).
 - **Print guard**: halaman cetak hanya auto `window.print()` saat dibuka langsung
   (`window.self === window.top`). Saat dibuka sebagai iframe preview di halaman
   Lihat (`?preview=1`), auto-print dimatikan agar tidak menumpuk dialog print.
@@ -305,6 +313,8 @@ menunggu konfirmasi.
 | `resources/views/admin/sertifikat/print-depan.blade.php` | HTML untuk `window.print()` halaman depan                                                     |
 | `resources/views/admin/sertifikat/print-nilai.blade.php` | HTML untuk `window.print()` halaman nilai                                                     |
 | `public/img/sertifikat.webp`                             | Background sertifikat (halaman depan cetak)                                                   |
+| `public/img/qr.webp`                                     | QR code (halaman depan cetak)                                                                 |
+| `public/img/icon1.webp`                                  | Favicon aplikasi                                                                              |
 | `public/img/tanda_tangan.webp`                           | Tanda tangan MUHDORI (halaman depan)                                                          |
 | `public/img/tanda_tangan-2.webp`                         | Tanda tangan SITI SUGIHATI (halaman nilai)                                                    |
 
@@ -335,6 +345,14 @@ menunggu konfirmasi.
 - **Show** → 200 OK, data sesuai.
 - **Edit + Simpan** → sukses, perubahan tersimpan, redirect ke index.
 - **Hapus (modal, hard delete)** → sukses, data hilang dari index.
+
+### Pengujian Revisi (25 Sep 2026)
+
+- **Cetak** (template UMNU) → halaman depan + background `sertifikat.webp` +
+  QR + foto + tanda tangan MUHDORI, halaman 2 daftar nilai (5 mapel + keterangan
+    - tanda tangan SITI SUGIHATI), nol 404.
+- **Preview di halaman Lihat** → iframe memuat halaman cetak lengkap (depan +
+  background + nilai), auto-print tidak aktif di iframe, nol 404.
 
 ### DITUNDA (menunggu konfirmasi)
 

@@ -1,177 +1,162 @@
-{{--
-    CETAK PRINT DEPAN — halaman web untuk dicetak langsung di browser.
-    Hanya tulisan halaman depan, TANPA background kertas dan tanpa foto
-    (kertas fisik sudah didesain, foto dipasang manual).
---}}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Cetak Print Depan — {{ $sertifikat->nama }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/x-icon">
+    <title>Elmuna | Cetak Sertifikat PKL {{ $sertifikat->nama }}</title>
+    <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            color: #000;
-        }
-
-        .halaman {
-            width: 297mm;
+        /* CSS untuk background gambar */
+        .background-custom {
+            /* background-image: url("{{ asset('img/sertifikat.webp') }}"); */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             height: 210mm;
-            padding: 18mm 22mm;
-            position: relative;
+            width: 297mm;
+            /* Atur tinggi sesuai kebutuhan */
         }
 
-        .depan {
-            text-align: center;
-        }
-
-        .depan .nomor {
+        .nomor_serti {
             font-weight: bold;
+            font-family: Arial;
             font-size: 16px;
-            margin-top: 4mm;
         }
 
-        .depan .diberikan {
+        .diberikan {
+            font-family: 'Arial';
             font-size: 21px;
             font-weight: bold;
-            margin: 10mm 0 6mm;
         }
 
-        .depan table.identitas {
-            margin: 0 auto;
-            border-collapse: collapse;
-        }
-
-        .depan table.identitas td {
+        .sertifikat tr td {
+            font-family: Arial;
             font-weight: bold;
             font-size: 16px;
-            padding: 1.5mm 0;
-            text-align: left;
         }
 
-        .depan table.identitas td.titik {
-            text-align: center;
-            padding: 0 3mm;
+        .telah {
+            /* font-family: 'Monotype Corsiva'; */
+            font-family: 'Arial';
+            line-height: 3px;
+            /* font-style: italic; */
         }
 
-        .depan .telah {
-            margin-top: 8mm;
+        .mbuh {
+            font-family: Arial;
             font-size: 16px;
-            line-height: 8mm;
         }
 
-        .depan .lulus {
-            margin-top: 4mm;
-            font-size: 16px;
-            font-weight: bold;
+        .mbuh p {
+            margin-bottom: 0;
         }
 
-        .kolom-ttd {
-            position: absolute;
-            right: 30mm;
-            bottom: 26mm;
-            text-align: center;
-            font-size: 14px;
+        .tanda_tangan {
+            margin-top: 3px;
+            margin-bottom: 5px;
+            width: 15mm;
+            height: 15mm;
         }
 
-        .kolom-ttd img {
-            width: 22mm;
-            height: 22mm;
-            margin: 2mm 0;
+        .nama_direk {
+            font-family: 'Times New Roman';
         }
 
-        .nama-direktur {
-            font-family: 'Times New Roman', Times, serif;
-            font-weight: bold;
-            text-decoration: underline;
+        .direk {
+            font-size: 10px;
+            margin-top: -5px;
         }
 
-        .jabatan {
-            font-size: 11px;
+        .foto {
+            width: 3cm;
+            height: 4cm;
+            border: 1px solid black;
         }
 
-        .toolbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 8px;
-            text-align: center;
-            background: #123B63;
-        }
 
-        .toolbar button {
-            border: none;
-            border-radius: 8px;
-            padding: 6px 16px;
-            background: #F47B20;
-            color: #fff;
-            font-weight: bold;
-            cursor: pointer;
-        }
 
+        /* Aturan print untuk menjaga background muncul saat dicetak */
         @media print {
-            .toolbar {
-                display: none;
+            .background-custom {
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="toolbar">
-        <button type="button" onclick="window.print()">Cetak Halaman Ini</button>
+    <div class="container-fluid background-custom d-flex justify-content-center">
+        <div class="row">
+            <div class="col-md-12 my-0">
+                <center>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <p class="mt-1 nomor_serti">No : {{ $sertifikat->nomor_sertifikat }}</p>
+                    <p class="my-3 diberikan">Diberikan Kepada :</p>
+                    <p>
+                    <table class="sertifikat">
+                        <tr>
+                            <td>Nama</td>
+                            <td> &nbsp;:&nbsp; </td>
+                            <td>{{ $sertifikat->nama }}</td>
+                        </tr>
+                        <tr>
+                            <td>Tempat, tanggal lahir</td>
+                            <td> &nbsp;:&nbsp; </td>
+                            <td>{{ $sertifikat->tempat_lahir }},
+                                {{ $sertifikat->tanggal_lahir->isoFormat('DD MMMM Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td>Nomor Induk Siswa</td>
+                            <td> &nbsp;:&nbsp; </td>
+                            <td>{{ $sertifikat->nis }}
+                            </td>
+                        </tr>
+                    </table>
+                    </p>
+                    <div class="telah">
+                        <p>Telah Menyelesaikan Praktek Kerja Lapangan (PKL)</p>
+                        <p>yang diselenggarakan oleh LKP ELMUNA dari tanggal
+                            {{ $sertifikat->tanggal_mulai_pkl->isoFormat('DD MMMM Y') }}
+                            sampai
+                            {{ $sertifikat->tanggal_selesai_pkl->isoFormat('DD MMMM Y') }}
+                        </p>
+                        <p>dan dinyatakan : LULUS</p>
+                    </div>
+                </center>
+            </div>
+            <div class="col-md-6"></div>
+            <div class="col-md-2 foto"></div>
+            <div class="col-md-4 mb-5 mbuh">
+                <center>
+                    <p>Kebumen, {{ now()->isoFormat('dddd, DD MMMM Y') }}</p>
+                    <p>LKP ELMUNA</p>
+                    <img src="{{ asset('img/qr.webp') }}" alt="" class="tanda_tangan">
+                    <p class="nama_direk"><b><u>MUHDORI, A. Md. T., S. Tr. Kom</u></b></p>
+                    <p class="direk">DIREKTUR</p>
+                </center>
+            </div>
+        </div>
     </div>
 
-    <div class="halaman depan">
-        <p class="nomor">No : {{ $sertifikat->nomor_sertifikat }}</p>
-
-        <p class="diberikan">Diberikan Kepada :</p>
-
-        <table class="identitas">
-            <tr>
-                <td>Nama</td>
-                <td class="titik">:</td>
-                <td>{{ $sertifikat->nama }}</td>
-            </tr>
-            <tr>
-                <td>Tempat, tanggal lahir</td>
-                <td class="titik">:</td>
-                <td>{{ $sertifikat->tempat_lahir }},
-                    {{ $sertifikat->tanggal_lahir?->isoFormat('DD MMMM Y') }}</td>
-            </tr>
-            <tr>
-                <td>Nomor Induk Siswa</td>
-                <td class="titik">:</td>
-                <td>{{ $sertifikat->nis }}</td>
-            </tr>
-        </table>
-
-        <div class="telah">
-            <p>Telah Menyelesaikan Praktik Kerja Lapangan (PKL)</p>
-            <p>yang diselenggarakan oleh LKP ELMUNA dari tanggal
-                {{ $sertifikat->tanggal_mulai_pkl?->isoFormat('DD MMMM Y') }}
-                sampai
-                {{ $sertifikat->tanggal_selesai_pkl?->isoFormat('DD MMMM Y') }}
-            </p>
-        </div>
-        <p class="lulus">dan dinyatakan : LULUS</p>
-
-        <div class="kolom-ttd">
-            <p>Kebumen, {{ $sertifikat->tanggal_terbit?->isoFormat('DD MMMM Y') }}</p>
-            <p>LKP ELMUNA</p>
-            <img src="{{ asset('img/tanda_tangan.webp') }}" alt="Tanda tangan Direktur">
-            <p class="nama-direktur">MUHDORI, A. Md. T., S. Tr. Kom</p>
-            <p class="jabatan">DIREKTUR</p>
-        </div>
-    </div>
+    <script src="{{ url('/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        window.print();
+    </script>
 </body>
 
 </html>

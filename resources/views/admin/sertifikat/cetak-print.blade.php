@@ -1,324 +1,363 @@
-{{--
-    CETAK SERTIFIKAT — halaman web untuk dicetak langsung di browser
-    (window.print()), 2 halaman A4 landscape:
-    halaman 1 = sertifikat (depan) dengan background sertifikat.webp,
-    halaman 2 = daftar nilai (belakang).
-
-    Untuk print browser: background HARUS diaktifkan di dialog print
-    (Background graphics / -webkit-print-color-adjust: exact).
---}}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Cetak Sertifikat — {{ $sertifikat->nama }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
+    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/x-icon">
+    <title>Elmuna | Cetak Sertifikat Bahasa Inggris</title>
+    <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            color: #000;
-            background: #fff;
-        }
-
-        .halaman {
-            width: 297mm;
+        /* CSS untuk background gambar */
+        .background-custom {
+            background-image: url("{{ asset('img/sertifikat.webp') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             height: 210mm;
-            padding: 18mm 22mm;
-            position: relative;
-            overflow: hidden;
+            width: 297mm;
+            /* Atur tinggi sesuai kebutuhan */
+        }
+
+        .nomor_serti {
+            font-weight: bold;
+            font-family: Arial;
+            font-size: 16px;
+        }
+
+        .diberikan {
+            font-family: 'Arial';
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .sertifikat tr td {
+            font-family: Arial;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .telah {
+            /* font-family: 'Monotype Corsiva'; */
+            font-family: 'Arial';
+            line-height: 3px;
+            /* font-style: italic; */
+        }
+
+        .mbuh {
+            font-family: Arial;
+            font-size: 16px;
+        }
+
+        .mbuh p {
+            margin-bottom: 0;
+        }
+
+        .tanda_tangan {
+            margin-top: 3px;
+            margin-bottom: 5px;
+            width: 15mm;
+            height: 15mm;
+        }
+
+        .nama_direk {
+            font-family: 'Times New Roman';
+        }
+
+        .direk {
+            font-size: 10px;
+            margin-top: -5px;
+        }
+
+        .foto {
+            width: 3cm;
+            height: 4cm;
+            border: 1px solid black;
+        }
+
+
+
+        /* Aturan print untuk menjaga background muncul saat dicetak */
+        @media print {
+            .background-custom {
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+        }
+
+        /* Halaman 2: daftar nilai (belakang sertifikat) */
+        .halaman-nilai {
+            height: 210mm;
+            width: 297mm;
+            padding: 20mm;
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        .halaman-nilai .judul {
+            font-size: 40px;
+            font-weight: bolder;
+            margin: 0px;
+        }
+
+        .halaman-nilai .table-nama {
+            font-size: 20px;
+            width: 400px;
+        }
+
+        .halaman-nilai .table-nama tr td {
+            padding: 5px;
+        }
+
+        .halaman-nilai .table-nama .table-nama-class {
+            width: 35%;
+        }
+
+        .halaman-nilai .table-nama .table-nama-char {
+            width: 5%;
+            text-align: center;
+        }
+
+        .halaman-nilai .table-nama .table-nama-value {
+            width: 60%;
+        }
+
+        .halaman-nilai .table-nilai {
+            font-size: 18px;
+            width: 800px;
+        }
+
+        .halaman-nilai .table-nilai tr td {
+            border: 1px black solid;
+            padding: 5px;
+            text-align: center;
+        }
+
+        .halaman-nilai .custom-height {
+            height: 80px;
+        }
+
+        .halaman-nilai .table-nilai .mapel {
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .halaman-nilai .tabel-keterangan tr td {
+            padding: 5px;
+            border: 0px;
+        }
+
+        .halaman-nilai .keterangan,
+        .halaman-nilai .signature {
+            padding: 20px;
+        }
+
+        .halaman-nilai .tanda-tangan img {
+            width: 50%;
         }
 
         .pemisah-halaman {
             page-break-after: always;
         }
-
-        /* ===== Halaman depan ===== */
-        .depan {
-            text-align: center;
-            background-image: url("{{ asset('img/sertifikat.webp') }}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
-        .depan .nomor {
-            font-weight: bold;
-            font-size: 16px;
-            margin-top: 4mm;
-        }
-
-        .depan .diberikan {
-            font-size: 21px;
-            font-weight: bold;
-            margin: 10mm 0 6mm;
-        }
-
-        .depan table.identitas {
-            margin: 0 auto;
-            border-collapse: collapse;
-        }
-
-        .depan table.identitas td {
-            font-weight: bold;
-            font-size: 16px;
-            padding: 1.5mm 0;
-            text-align: left;
-        }
-
-        .depan table.identitas td.titik {
-            text-align: center;
-            padding: 0 3mm;
-        }
-
-        .depan .telah {
-            margin-top: 8mm;
-            font-size: 16px;
-            line-height: 8mm;
-        }
-
-        .depan .lulus {
-            margin-top: 4mm;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .depan .kolom-ttd {
-            position: absolute;
-            right: 30mm;
-            bottom: 26mm;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .depan .kolom-ttd img {
-            width: 22mm;
-            height: 22mm;
-            margin: 2mm 0;
-        }
-
-        .depan .nama-direktur {
-            font-family: 'Times New Roman', Times, serif;
-            font-weight: bold;
-            text-decoration: underline;
-        }
-
-        .depan .jabatan {
-            font-size: 11px;
-        }
-
-        /* ===== Halaman nilai (memakai style dari _nilai.blade.php) ===== */
-        .halaman-nilai {
-            font-family: 'Times New Roman', Times, serif;
-        }
-
-        .judul-nilai {
-            text-align: center;
-            font-size: 26px;
-            font-weight: bold;
-            margin: 2mm 0 5mm;
-        }
-
-        .table-nama {
-            margin: 0 auto 5mm;
-            border-collapse: collapse;
-            font-size: 16px;
-        }
-
-        .table-nama td {
-            padding: 2mm 4mm;
-        }
-
-        .table-nama td.label {
-            width: 45mm;
-        }
-
-        .table-nama td.titik-dua {
-            width: 6mm;
-            text-align: center;
-        }
-
-        .table-nilai {
-            margin: 0 auto;
-            border-collapse: collapse;
-            font-size: 14px;
-            width: 170mm;
-        }
-
-        .table-nilai th,
-        .table-nilai td {
-            border: 1px solid #000;
-            padding: 2mm 4mm;
-            text-align: center;
-        }
-
-        .table-nilai th {
-            height: 10mm;
-        }
-
-        .table-nilai td.mapel {
-            text-align: left;
-            padding-left: 8mm;
-        }
-
-        .table-nilai td.kolom-no {
-            width: 14mm;
-        }
-
-        .table-nilai td.kolom-nilai {
-            width: 26mm;
-        }
-
-        .table-nilai td.kolom-ket {
-            width: 42mm;
-        }
-
-        .baris-bawah {
-            width: 100%;
-            margin-top: 6mm;
-        }
-
-        .baris-bawah td {
-            vertical-align: top;
-        }
-
-        .baris-bawah td.kolom-ket {
-            width: 90mm;
-        }
-
-        .baris-bawah td.kolom-ttd {
-            text-align: center;
-        }
-
-        .tabel-keterangan {
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        .tabel-keterangan td {
-            padding: 1mm 5mm;
-        }
-
-        .tabel-keterangan td.judul-ket {
-            font-weight: bold;
-            padding-bottom: 2mm;
-        }
-
-        .tanda-tangan {
-            text-align: center;
-            font-size: 13px;
-            margin-right: 8mm;
-        }
-
-        .tanda-tangan img {
-            width: 28mm;
-            margin: 1mm 0;
-        }
-
-        .tanda-tangan .nama-ttd {
-            font-weight: bold;
-        }
-
-        .toolbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 8px;
-            text-align: center;
-            background: #123B63;
-        }
-
-        .toolbar button {
-            border: none;
-            border-radius: 8px;
-            padding: 6px 16px;
-            background: #F47B20;
-            color: #fff;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        @media print {
-            .toolbar {
-                display: none;
-            }
-
-            .halaman {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-        }
     </style>
 </head>
 
 <body>
-    <div class="toolbar">
-        <button type="button" onclick="window.print()">Cetak Halaman Ini</button>
+    <div class="container-fluid background-custom d-flex justify-content-center pemisah-halaman">
+        <div class="row">
+            <div class="col-md-12 my-0">
+                <center>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <br>
+                    <p class="mt-1 nomor_serti">No : {{ $sertifikat->nomor_sertifikat }}</p>
+                    <p class="my-3 diberikan">Diberikan Kepada :</p>
+                    <p>
+                    <table class="sertifikat">
+                        <tr>
+                            <td>Nama</td>
+                            <td> &nbsp;:&nbsp; </td>
+                            <td>{{ $sertifikat->nama }}</td>
+                        </tr>
+                        <tr>
+                            <td>Tempat, tanggal lahir</td>
+                            <td> &nbsp;:&nbsp; </td>
+                            <td>{{ $sertifikat->tempat_lahir }},
+                                {{ $sertifikat->tanggal_lahir->isoFormat('DD MMMM Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td>Nomor Induk Siswa</td>
+                            <td> &nbsp;:&nbsp; </td>
+                            <td>{{ $sertifikat->nis }}
+                            </td>
+                        </tr>
+                    </table>
+                    </p>
+                    <div class="telah">
+                        <p>Telah Menyelesaikan Praktek Kerja Lapangan (PKL)</p>
+                        <p>yang diselenggarakan oleh LKP ELMUNA dari tanggal
+                            {{ $sertifikat->tanggal_mulai_pkl->isoFormat('DD MMMM Y') }}
+                            sampai
+                            {{ $sertifikat->tanggal_selesai_pkl->isoFormat('DD MMMM Y') }}
+                        </p>
+                        <p>dan dinyatakan : LULUS</p>
+                    </div>
+                </center>
+            </div>
+            <div class="col-md-6"></div>
+            <div class="col-md-2 foto"></div>
+            <div class="col-md-4 mb-5 mbuh">
+                <center>
+                    <p>Kebumen, {{ now()->isoFormat('dddd, DD MMMM Y') }}</p>
+                    <p>LKP ELMUNA</p>
+                    <img src="{{ asset('img/qr.webp') }}" alt="" class="tanda_tangan">
+                    <p class="nama_direk"><b><u>MUHDORI, A. Md. T., S. Tr. Kom</u></b></p>
+                    <p class="direk">DIREKTUR</p>
+                </center>
+            </div>
+        </div>
     </div>
 
-    {{-- Hanya auto-print jika dibuka langsung (bukan di-embed di halaman Lihat) --}}
-    @if (request()->query('preview') !== '1')
-        <script>
-            if (window.self === window.top) {
-                window.print();
-            }
-        </script>
-    @endif
-
-    {{-- ===== Halaman 1: Sertifikat (depan) ===== --}}
-    <div class="halaman depan pemisah-halaman">
-        <p class="nomor">No : {{ $sertifikat->nomor_sertifikat }}</p>
-
-        <p class="diberikan">Diberikan Kepada :</p>
-
-        <table class="identitas">
+    {{-- ===== Halaman 2: Daftar Nilai (belakang sertifikat) ===== --}}
+    <div class="container-fluid halaman-nilai">
+        <center>
+            <p class="judul">Daftar Nilai Ujian</p>
+        </center>
+        <table class="layout">
             <tr>
-                <td>Nama</td>
-                <td class="titik">:</td>
-                <td>{{ $sertifikat->nama }}</td>
+                <td colspan="2">
+                    <center>
+                        <table class="table-nama">
+                            <tr>
+                                <td class="table-nama-class">Nama</td>
+                                <td class="table-nama-char">:</td>
+                                <td class="table-nama-value">{{ $sertifikat->nama }}</td>
+                            </tr>
+                            <tr>
+                                <td>No. Induk</td>
+                                <td>:</td>
+                                <td>{{ $sertifikat->nis }}</td>
+                            </tr>
+                        </table>
+                    </center>
+                </td>
             </tr>
+
             <tr>
-                <td>Tempat, tanggal lahir</td>
-                <td class="titik">:</td>
-                <td>{{ $sertifikat->tempat_lahir }},
-                    {{ $sertifikat->tanggal_lahir?->isoFormat('DD MMMM Y') }}</td>
+                <td colspan="2">
+                    <center>
+                        <div class="table-container">
+                            <table class="table-nilai">
+                                <tr>
+                                    <td class="custom-height custom-width-1">No.</td>
+                                    <td class="custom-width-2">MATA PELAJARAN</td>
+                                    <td class="custom-width-3">NILAI</td>
+                                    <td class="custom-width-4">KETERANGAN</td>
+                                </tr>
+                                @for ($i = 1; $i <= 5; $i++)
+                                    @php
+                                        $mapel = $sertifikat->{'mata_pelajaran' . $i};
+                                        $hasil = $sertifikat->{'hasil' . $i};
+                                        $ket = null;
+                                        if ($hasil !== null && $hasil !== '') {
+                                            if ($hasil >= 86) {
+                                                $ket = 'Memuaskan';
+                                            } elseif ($hasil >= 75) {
+                                                $ket = 'Baik';
+                                            } elseif ($hasil >= 65) {
+                                                $ket = 'Cukup';
+                                            } elseif ($hasil >= 55) {
+                                                $ket = 'Kurang';
+                                            } else {
+                                                $ket = 'Tidak Lulus';
+                                            }
+                                        }
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $i }}.</td>
+                                        <td class="mapel">{{ $mapel }}</td>
+                                        <td>{{ $hasil }}</td>
+                                        <td>{{ $ket }}</td>
+                                    </tr>
+                                @endfor
+                            </table>
+                        </div>
+                    </center>
+                </td>
             </tr>
+
             <tr>
-                <td>Nomor Induk Siswa</td>
-                <td class="titik">:</td>
-                <td>{{ $sertifikat->nis }}</td>
+                <td style="width: 50%" class="keterangan">
+                    <table class="tabel-keterangan">
+                        <tr>
+                            <td colspan="4">Keterangan</td>
+                        </tr>
+                        <tr>
+                            <td>A</td>
+                            <td>86 - 100</td>
+                            <td>=</td>
+                            <td>Memuaskan</td>
+                        </tr>
+                        <tr>
+                            <td>B</td>
+                            <td>75 - 85</td>
+                            <td>=</td>
+                            <td>Baik</td>
+                        </tr>
+                        <tr>
+                            <td>C</td>
+                            <td>65 - 74</td>
+                            <td>=</td>
+                            <td>Cukup</td>
+                        </tr>
+                        <tr>
+                            <td>D</td>
+                            <td>55 - 64</td>
+                            <td>=</td>
+                            <td>Kurang</td>
+                        </tr>
+                        <tr>
+                            <td>E</td>
+                            <td>0 - 54</td>
+                            <td>=</td>
+                            <td>Tidak Lulus</td>
+                        </tr>
+                    </table>
+                </td>
+
+                <td class="signature" style="width: 50%">
+                    <div class="tanda-tangan">
+                        <center>
+                            <p>
+                                Kebumen, {{ now()->isoFormat('DD MMMM Y') }}<br />
+                                Bagian Akademik
+                            </p>
+                            <img src="{{ asset('img/tanda_tangan-2.webp') }}" alt="">
+                            <p>SITI SUGIHATI</p>
+                        </center>
+                    </div>
+                </td>
             </tr>
         </table>
-
-        <div class="telah">
-            <p>Telah Menyelesaikan Praktik Kerja Lapangan (PKL)</p>
-            <p>yang diselenggarakan oleh LKP ELMUNA dari tanggal
-                {{ $sertifikat->tanggal_mulai_pkl?->isoFormat('DD MMMM Y') }}
-                sampai
-                {{ $sertifikat->tanggal_selesai_pkl?->isoFormat('DD MMMM Y') }}
-            </p>
-        </div>
-        <p class="lulus">dan dinyatakan : LULUS</p>
-
-        <div class="kolom-ttd">
-            <p>Kebumen, {{ $sertifikat->tanggal_terbit?->isoFormat('DD MMMM Y') }}</p>
-            <p>LKP ELMUNA</p>
-            <img src="{{ asset('img/tanda_tangan.webp') }}" alt="Tanda tangan Direktur">
-            <p class="nama-direktur">MUHDORI, A. Md. T., S. Tr. Kom</p>
-            <p class="jabatan">DIREKTUR</p>
-        </div>
     </div>
 
-    {{-- ===== Halaman 2: Daftar Nilai (belakang) ===== --}}
-    <div class="halaman">
-        @include('admin.sertifikat._nilai')
-    </div>
+    <script src="{{ url('/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        // Auto-print hanya saat dibuka langsung, bukan di-iframe preview halaman Lihat
+        if (window.self === window.top) {
+            window.print();
+        }
+    </script>
 </body>
 
 </html>

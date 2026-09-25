@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="icon" href="{{ asset('asset/img/icon1.png') }}" type="image/x-icon">
+    <link rel="icon" href="{{ asset('img/icon1.png') }}" type="image/x-icon">
     <title>Elmuna | Cetak Nilai Bahasa Inggris</title>
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
@@ -307,8 +307,7 @@
                                         Kebumen, {{ now()->isoFormat('DD MMMM Y') }}<br />
                                         Bagian Akademik
                                     </p>
-                                    <img src="{{ asset('asset/img/tanda_tangan-2.webp') }}" alt=""
-                                        width="50%">
+                                    <img src="{{ asset('img/tanda_tangan-2.webp') }}" alt="" width="50%">
                                     <p>SITI SUGIHATI</p>
                                 </center>
                             </div>

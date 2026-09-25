@@ -1,163 +1,237 @@
-{{--
-    CETAK PRINT NILAI — halaman web untuk dicetak langsung di browser.
-    Hanya halaman daftar nilai (belakang sertifikat).
---}}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Cetak Nilai — {{ $sertifikat->nama }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
+    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/x-icon">
+    <title>Elmuna | Cetak Nilai PKL {{ $sertifikat->nama }}</title>
+    <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Times New Roman', Times, serif;
-            color: #000;
-        }
-
-        .halaman {
-            width: 297mm;
+        /* CSS untuk background gambar */
+        .background-custom-2 {
+            /* background-image: url("/sertifikat.jpg"); */
+            background-color: grey;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             height: 210mm;
-            padding: 18mm 22mm;
+            width: 297mm;
+            /* Atur tinggi sesuai kebutuhan */
         }
 
-        .judul-nilai {
-            text-align: center;
-            font-size: 32px;
-            font-weight: bold;
-            margin: 6mm 0 8mm;
+        .judul {
+            font-size: 40px;
+            font-weight: bolder;
+            font-family: "Times New Roman", Times, serif;
+            margin: 0px;
+        }
+
+        .keterangan,
+        .signature {
+            padding: 20px !important;
+        }
+
+        .table-container {
+            width: 800px !important;
         }
 
         .table-nama {
-            margin: 0 auto 8mm;
-            border-collapse: collapse;
-            font-size: 18px;
+            font-family: "Times New Roman", Times, serif !important;
+            font-size: 20px !important;
+            width: 400px !important;
         }
 
-        .table-nama td {
-            padding: 2mm 4mm;
+        .table-nama tr td {
+            padding: 5px !important;
         }
 
-        .table-nama td.label {
-            width: 45mm;
+        .table-nama .table-nama-class {
+            width: 35% !important;
         }
 
-        .table-nama td.titik-dua {
-            width: 6mm;
-            text-align: center;
+        .table-nama .table-nama-char {
+            width: 5% !important;
+            text-align: center !important;
+        }
+
+        .table-nama .table-nama-value {
+            width: 60% !important;
         }
 
         .table-nilai {
-            margin: 0 auto;
-            border-collapse: collapse;
-            font-size: 16px;
-            width: 170mm;
+            font-family: "Times New Roman", Times, serif !important;
+            font-size: 18px !important;
+            width: 800px !important;
         }
 
-        .table-nilai th,
-        .table-nilai td {
-            border: 1px solid #000;
-            padding: 3mm 4mm;
+        .table-nilai tr td {
+            border: 1px black solid !important;
+            padding: 5px !important;
             text-align: center;
         }
 
-        .table-nilai th {
-            height: 14mm;
+        .custom-height {
+            height: 80px !important;
         }
 
-        .table-nilai td.mapel {
-            text-align: left;
-            padding-left: 8mm;
-        }
+        .table-nilai .mapel {
+            text-align: left !important;
+            padding-left: 20px !important;
 
-        .table-nilai td.kolom-no {
-            width: 14mm;
-        }
-
-        .table-nilai td.kolom-nilai {
-            width: 26mm;
-        }
-
-        .table-nilai td.kolom-ket {
-            width: 42mm;
-        }
-
-        .baris-bawah {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10mm;
         }
 
         .tabel-keterangan {
-            border-collapse: collapse;
-            font-size: 15px;
+            font-family: "Times New Roman", Times, serif !important;
+
         }
 
-        .tabel-keterangan td {
-            padding: 1.5mm 5mm;
-        }
-
-        .tabel-keterangan td.judul-ket {
-            font-weight: bold;
-            padding-bottom: 3mm;
+        .tabel-keterangan tr td {
+            padding: 5px !important;
+            border: 0px !important;
         }
 
         .tanda-tangan {
-            text-align: center;
-            font-size: 15px;
-            margin-right: 8mm;
-        }
-
-        .tanda-tangan img {
-            width: 34mm;
-            margin: 2mm 0;
-        }
-
-        .tanda-tangan .nama-ttd {
-            font-weight: bold;
-        }
-
-        .toolbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 8px;
-            text-align: center;
-            background: #123B63;
-        }
-
-        .toolbar button {
-            border: none;
-            border-radius: 8px;
-            padding: 6px 16px;
-            background: #F47B20;
-            color: #fff;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        @media print {
-            .toolbar {
-                display: none;
-            }
+            font-family: "Times New Roman", Times, serif !important;
         }
     </style>
 </head>
 
 <body>
-    <div class="toolbar">
-        <button type="button" onclick="window.print()">Cetak Halaman Ini</button>
-    </div>
 
-    <div class="halaman">
-        @include('admin.sertifikat._nilai')
+
+    <div class="container-fluid background-custom-2 d-flex justify-content-center">
+        <div class="row">
+            <div class="col-md-12 my-0">
+                <center>
+                    <br /><br />
+                    <p class="judul">Daftar Nilai Ujian</p>
+                </center>
+                <table class="layout">
+                    <tr>
+                        <td colspan="2">
+                            <center>
+                                <table class="table-nama">
+                                    <tr>
+                                        <td class="table-nama-class">Nama</td>
+                                        <td class="table-nama-char">:</td>
+                                        <td class="table-nama-value">{{ $sertifikat->nama }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>No. Induk</td>
+                                        <td>:</td>
+                                        <td>{{ $sertifikat->nis }}</td>
+                                    </tr>
+                                </table>
+                            </center>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2">
+                            <center>
+                                <div class="table-container">
+                                    <table class="table-nilai">
+                                        <tr>
+                                            <td class="custom-height custom-width-1">No.</td>
+                                            <td class="custom-width-2">
+                                                MATA PELAJARAN
+                                            </td>
+                                            <td class="custom-width-3">NILAI</td>
+                                            <td class="custom-width-4">KETERANGAN</td>
+                                        </tr>
+
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <tr>
+                                                <td>{{ $i }}.</td>
+                                                <td class="mapel">{{ $sertifikat->{'mata_pelajaran' . $i} }}</td>
+                                                <td>{{ $sertifikat->{'hasil' . $i} }}</td>
+                                                <td>
+                                                    @if ($sertifikat->{'hasil' . $i} !== null && $sertifikat->{'hasil' . $i} !== '')
+                                                        @if ($sertifikat->{'hasil' . $i} >= 86)
+                                                            Memuaskan
+                                                        @elseif($sertifikat->{'hasil' . $i} >= 75 && $sertifikat->{'hasil' . $i} <= 85)
+                                                            Baik
+                                                        @elseif($sertifikat->{'hasil' . $i} >= 65 && $sertifikat->{'hasil' . $i} <= 74)
+                                                            Cukup
+                                                        @elseif($sertifikat->{'hasil' . $i} >= 55 && $sertifikat->{'hasil' . $i} <= 64)
+                                                            Kurang
+                                                        @else
+                                                            Tidak Lulus
+                                                        @endif
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endfor
+
+                                    </table>
+                                </div>
+                            </center>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="width: 50%" class="keterangan">
+                            <table class="tabel-keterangan">
+                                <tr>
+                                    <td colspan="4">Keterangan</td>
+                                </tr>
+                                <tr>
+                                    <td>A</td>
+                                    <td>86 - 100</td>
+                                    <td>=</td>
+                                    <td>Memuaskan</td>
+                                </tr>
+                                <tr>
+                                    <td>B</td>
+                                    <td>75 - 85</td>
+                                    <td>=</td>
+                                    <td>Baik</td>
+                                </tr>
+                                <tr>
+                                    <td>C</td>
+                                    <td>65 - 74</td>
+                                    <td>=</td>
+                                    <td>Cukup</td>
+                                </tr>
+                                <tr>
+                                    <td>D</td>
+                                    <td>55 - 64</td>
+                                    <td>=</td>
+                                    <td>Kurang</td>
+                                </tr>
+                                <tr>
+                                    <td>E</td>
+                                    <td>0 - 54</td>
+                                    <td>=</td>
+                                    <td>Tidak Lulus</td>
+                                </tr>
+                            </table>
+                        </td>
+
+                        <td class="signature" style="width: 50%">
+                            <div class="tanda-tangan">
+                                <center>
+                                    <p>
+                                        Kebumen, {{ now()->isoFormat('DD MMMM Y') }}<br />
+                                        Bagian Akademik
+                                    </p>
+                                    <img src="{{ asset('img/tanda_tangan-2.webp') }}" alt="" width="50%">
+                                    <p>SITI SUGIHATI</p>
+                                </center>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
     </div>
+    <script src="{{ url('/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        window.print();
+    </script>
 </body>
 
 </html>

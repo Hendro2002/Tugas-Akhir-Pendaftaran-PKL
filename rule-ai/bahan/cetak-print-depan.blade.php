@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="icon" href="{{ asset('asset/img/icon1.png') }}" type="image/x-icon">
-    <title>Elmuna | Cetak Sertifikat Bahasa Inggris</title>
+    <link rel="icon" href="{{ asset('img/icon1.png') }}" type="image/x-icon">
+    <title>Elmuna | Cetak Sertifikat PKL {{ $sertifikat->nama }}</title>
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
         /* CSS untuk background gambar */
         .background-custom {
-            /* background-image: url("{{ asset('asset/img/sertifikat.webp') }}"); */
+            /* background-image: url("{{ asset('img/sertifikat.webp') }}"); */
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -105,34 +105,35 @@
                     <br>
                     <br>
                     <br>
-                    <p class="mt-1 nomor_serti">No : {{ $data->no_sertifikat }}</p>
+                    <p class="mt-1 nomor_serti">No : {{ $sertifikat->no_sertifikat }}</p>
                     <p class="my-3 diberikan">Diberikan Kepada :</p>
                     <p>
                     <table class="sertifikat">
                         <tr>
                             <td>Nama</td>
                             <td> &nbsp;:&nbsp; </td>
-                            <td>{{ $data->nama }}</td>
+                            <td>{{ $sertifikat->nama }}</td>
                         </tr>
                         <tr>
                             <td>Tempat, tanggal lahir</td>
                             <td> &nbsp;:&nbsp; </td>
-                            <td>{{ $data->tempat_lahir }}, {{ $data->tanggal_lahir->isoFormat('DD MMMM Y') }}</td>
+                            <td>{{ $sertifikat->tempat_lahir }},
+                                {{ $sertifikat->tanggal_lahir->isoFormat('DD MMMM Y') }}</td>
                         </tr>
                         <tr>
                             <td>Nomor Induk Siswa</td>
                             <td> &nbsp;:&nbsp; </td>
-                            <td>{{ $data->nis }}
+                            <td>{{ $sertifikat->nis }}
                             </td>
                         </tr>
                     </table>
                     </p>
                     <div class="telah">
-                        <p>Telah Menyelesaikan Pendidikan Bahasa Inggris Program {{ $data->program }}</p>
+                        <p>Telah Menyelesaikan Praktek Kerja Lapangan (PKL) Program {{ $sertifikat->program }}</p>
                         <p>yang diselenggarakan oleh LKP ELMUNA dari tanggal
-                            {{ $data->tgl_mulai->isoFormat('DD MMMM Y') }}
+                            {{ $sertifikat->tanggal_mulai_pkl->isoFormat('DD MMMM Y') }}
                             sampai
-                            {{ $data->tgl_selesai->isoFormat('DD MMMM Y') }}
+                            {{ $sertifikat->tanggal_selesai_pkl->isoFormat('DD MMMM Y') }}
                         </p>
                         <p>dan dinyatakan : LULUS</p>
                     </div>
@@ -144,7 +145,7 @@
                 <center>
                     <p>Kebumen, {{ now()->isoFormat('dddd, DD MMMM Y') }}</p>
                     <p>LKP ELMUNA</p>
-                    <img src="{{ asset('asset/img/qr.webp') }}" alt="" class="tanda_tangan">
+                    <img src="{{ asset('img/qr.webp') }}" alt="" class="tanda_tangan">
                     <p class="nama_direk"><b><u>MUHDORI, A. Md. T., S. Tr. Kom</u></b></p>
                     <p class="direk">DIREKTUR</p>
                 </center>
