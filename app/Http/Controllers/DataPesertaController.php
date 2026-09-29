@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PesertaPklUpdateRequest;
+use App\Mail\JadwalPklDitentukanMail;
 use App\Models\PesertaPkl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -62,11 +66,154 @@ class DataPesertaController extends Controller
     }
 
     /**
+     * KIRIM JADWAL PKL — kirim notifikasi jadwal (tanggal mulai & selesai)
+     * via Email + WhatsApp secara manual. Tidak otomatis saat edit,
+     * supaya tidak mengirim berulang kali.
+     */
+    public function kirimJadwal($id)
+    {
+        $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id);
+
+        if (! $peserta->tanggal_mulai_pkl) {
+            return redirect()
+                ->route('data-peserta.index')
+                ->with('gagal', 'Jadwal PKL "' . $peserta->nama . '" belum lengkap. Isi tanggal mulai dulu.');
+        }
+
+        $this->kirimEmailJadwal($peserta);
+        $this->kirimWhatsappJadwal($peserta);
+
+        return redirect()
+            ->route('data-peserta.index')
+            ->with('sukses', 'Jadwal PKL "' . $peserta->nama . '" berhasil dikirim via Email & WhatsApp.');
+    }
+
+    /**
+     * Kirim email berisi jadwal PKL.
+     */
+    private function kirimEmailJadwal(PesertaPkl $peserta): void
+    {
+        try {
+            Mail::to($peserta->email)->send(new JadwalPklDitentukanMail($peserta));
+
+            Log::info('Notifikasi jadwal email terkirim', [
+                'peserta' => $peserta->nama,
+                'email' => $peserta->email,
+            ]);
+        } catch (\Throwable $e) {
+            // Gagal kirim email tidak menggagalkan pengiriman WhatsApp
+            Log::error('Gagal kirim notifikasi jadwal email', [
+                'peserta' => $peserta->nama,
+                'email' => $peserta->email,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Kirim WhatsApp berisi jadwal PKL via API Fonnte.
+     */
+    private function kirimWhatsappJadwal(PesertaPkl $peserta): void
+    {
+        $nomor = $this->normalisasiNomorWa($peserta->telepon);
+
+        if ($nomor === null) {
+            Log::warning('Nomor WhatsApp tidak valid', [
+                'peserta' => $peserta->nama,
+                'telepon' => $peserta->telepon,
+            ]);
+            return;
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => config('services.fonnte.token'),
+            ])->post(config('services.fonnte.url'), [
+                'target' => $nomor,
+                'message' => $this->pesanWhatsappJadwal($peserta),
+                'countryCode' => '62',
+            ]);
+
+            $berhasil = $response->json('status') === true;
+
+            $berhasil
+                ? Log::info('Notifikasi jadwal WhatsApp terkirim', [
+                    'peserta' => $peserta->nama,
+                    'nomor' => $nomor,
+                ])
+                : Log::error('Gagal kirim notifikasi jadwal WhatsApp', [
+                    'peserta' => $peserta->nama,
+                    'nomor' => $nomor,
+                    'response' => $response->json(),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Error kirim notifikasi jadwal WhatsApp', [
+                'peserta' => $peserta->nama,
+                'nomor' => $nomor,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Ubah nomor ke format internasional Fonnte: 08xxx / 8xxx / +628xxx → 628xxx.
+     * Kembalikan null kalau bukan nomor yang valid.
+     */
+    private function normalisasiNomorWa(?string $telepon): ?string
+    {
+        if (! $telepon) {
+            return null;
+        }
+
+        // Hapus spasi, strip, titik, kurung, dan karakter non-digit
+        $nomor = preg_replace('/\D/', '', $telepon);
+
+        // Kalau kurang dari 9 digit, dianggap tidak valid
+        if (strlen($nomor) < 9) {
+            return null;
+        }
+
+        // 08xxx → 8xxx, lalu tambahkan prefix 62
+        if (str_starts_with($nomor, '0')) {
+            $nomor = substr($nomor, 1);
+        }
+
+        // 62xxx yang sudah benar tidak diubah
+        if (! str_starts_with($nomor, '62')) {
+            $nomor = '62' . $nomor;
+        }
+
+        return $nomor;
+    }
+
+    /**
+     * Isi pesan WhatsApp jadwal PKL.
+     */
+    private function pesanWhatsappJadwal(PesertaPkl $peserta): string
+    {
+        $mulai = $peserta->tanggal_mulai_pkl?->isoFormat('DD MMMM Y');
+        $selesai = $peserta->tanggal_selesai_pkl?->isoFormat('DD MMMM Y');
+
+        $pesan = "Halo, {$peserta->nama}!\n\n"
+            . "Jadwal PKL (Praktik Kerja Lapangan) Anda di *Elmuna* telah ditentukan:\n\n"
+            . "• Tanggal Mulai: *{$mulai}*\n";
+
+        // Tanggal selesai opsional — kadang ada perpanjangan PKL
+        if ($selesai) {
+            $pesan .= "• Tanggal Selesai: *{$selesai}*\n";
+        }
+
+        $pesan .= "\nMohon hadir tepat waktu dan siapkan perlengkapan yang diperlukan.\n\n"
+            . "Terima kasih telah memilih Elmuna. Sampai jumpa! 🙌";
+
+        return $pesan;
+    }
+
+    /**
      * Hapus peserta (soft delete).
      */
     public function destroy($id)
-    {
-        $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id);
+    {        $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id);
         $nama = $peserta->nama;
 
         $peserta->delete();

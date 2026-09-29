@@ -105,6 +105,17 @@
                                     class="btn btn-sm btn-outline-primary" target="_blank">Print Depan</a>
                                 <a href="{{ route('sertifikat.cetak-nilai', $s->id) }}"
                                     class="btn btn-sm btn-outline-primary" target="_blank">Print Nilai</a>
+                                <form method="POST" action="{{ route('sertifikat.kirim', $s->id) }}" class="d-inline"
+                                    onsubmit="return confirm('{{ $s->status_kirim === 'terkirim' ? 'Sertifikat &quot;' . $s->nama . '&quot; sudah dikirim. Kirim ulang via Email &amp; WhatsApp?' : 'Kirim sertifikat &quot;' . $s->nama . '&quot; via Email &amp; WhatsApp?' }}');">
+                                    @csrf
+                                    @if ($s->status_kirim === 'terkirim')
+                                        <button type="submit" class="btn btn-sm text-white"
+                                            style="background:#F47B20;">Kirim Ulang</button>
+                                    @else
+                                        <button type="submit" class="btn btn-sm text-white"
+                                            style="background:#F47B20;">Kirim</button>
+                                    @endif
+                                </form>
                                 <a href="{{ route('sertifikat.edit', $s->id) }}"
                                     class="btn btn-sm btn-outline-secondary">Edit</a>
                                 <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"

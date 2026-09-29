@@ -16,6 +16,12 @@ Route::get('/', [HomeController::class, 'index'])->name('landing');
 Route::get('/pendaftaran', [PendaftaranController::class, 'create'])->name('pendaftaran.create');
 Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
 
+// Halaman publik sertifikat — diakses lewat link bertoken (tanpa login)
+Route::get('/sertifikat/{token}', [SertifikatPklController::class, 'publik'])
+    ->name('sertifikat.publik');
+Route::get('/sertifikat/{token}/cetak', [SertifikatPklController::class, 'publikCetak'])
+    ->name('sertifikat.publik-cetak');
+
 // ===== Route autentikasi admin =====
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -54,6 +60,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::delete('/data-peserta/{id}', [DataPesertaController::class, 'destroy'])->name('data-peserta.destroy');
     Route::post('/data-peserta/{id}/restore', [DataPesertaController::class, 'restore'])->name('data-peserta.restore');
     Route::delete('/data-peserta/{id}/hapus-permanen', [DataPesertaController::class, 'hapusPermanen'])->name('data-peserta.hapus-permanen');
+    Route::post('/data-peserta/{id}/kirim-jadwal', [DataPesertaController::class, 'kirimJadwal'])->name('data-peserta.kirim-jadwal');
 
     // Modul Pembuatan Sertifikat (Sprint 7)
     Route::get('/sertifikat', [SertifikatPklController::class, 'index'])
@@ -78,6 +85,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         ->name('sertifikat.cetak-print-depan');
     Route::get('/sertifikat/{id}/cetak-nilai', [SertifikatPklController::class, 'cetakNilai'])
         ->name('sertifikat.cetak-nilai');
+    Route::post('/sertifikat/{id}/kirim', [SertifikatPklController::class, 'kirim'])
+        ->name('sertifikat.kirim');
 
     // Modul Pengaturan Aplikasi (Sprint 6)
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');

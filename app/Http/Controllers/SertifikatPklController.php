@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SertifikatRequest;
+use App\Mail\SertifikatTerkirim;
 use App\Models\PesertaPkl;
 use App\Models\SertifikatPkl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -135,6 +139,133 @@ class SertifikatPklController extends Controller
         $sertifikat = SertifikatPkl::findOrFail($id);
 
         return view('admin.sertifikat.print-nilai', compact('sertifikat'));
+    }
+
+    /**
+     * KIRIM SERTIFIKAT — kirim link download bertoken via Email + WhatsApp,
+     * lalu update tanggal_kirim & status_kirim. Bisa dikirim ulang (resend).
+     */
+    public function kirim($id)
+    {
+        $sertifikat = SertifikatPkl::findOrFail($id);
+
+        $linkDownload = url('/sertifikat/' . $sertifikat->token);
+
+        $this->kirimEmail($sertifikat, $linkDownload);
+        $this->kirimWhatsapp($sertifikat, $linkDownload);
+
+        $sertifikat->update([
+            'tanggal_kirim' => now(),
+            'status_kirim' => 'terkirim',
+        ]);
+
+        return redirect()
+            ->route('sertifikat.index')
+            ->with('sukses', 'Sertifikat "' . $sertifikat->nama . '" berhasil dikirim via Email & WhatsApp.');
+    }
+
+    /**
+     * Halaman publik sertifikat — diakses lewat link bertoken tanpa login.
+     */
+    public function publik($token)
+    {
+        $sertifikat = SertifikatPkl::where('token', $token)->firstOrFail();
+
+        return view('sertifikat.publik', compact('sertifikat'));
+    }
+
+    /**
+     * Halaman cetak publik — render 2 halaman (depan + nilai) untuk window.print().
+     */
+    public function publikCetak($token)
+    {
+        $sertifikat = SertifikatPkl::where('token', $token)->firstOrFail();
+
+        return view('admin.sertifikat.cetak-print', compact('sertifikat'));
+    }
+
+    /**
+     * Kirim email berisi link download sertifikat.
+     */
+    private function kirimEmail(SertifikatPkl $sertifikat, string $linkDownload): void
+    {
+        try {
+            Mail::to($sertifikat->email)->send(new SertifikatTerkirim($sertifikat, $linkDownload));
+
+            Log::info('Email sertifikat terkirim', [
+                'sertifikat' => $sertifikat->nomor_sertifikat,
+                'email' => $sertifikat->email,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Gagal kirim email sertifikat', [
+                'sertifikat' => $sertifikat->nomor_sertifikat,
+                'email' => $sertifikat->email,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Kirim WhatsApp berisi link download sertifikat via API Fonnte.
+     */
+    private function kirimWhatsapp(SertifikatPkl $sertifikat, string $linkDownload): void
+    {
+        $nomor = $this->normalisasiNomorWa($sertifikat->telepon);
+
+        if ($nomor === null) {
+            Log::warning('Nomor WhatsApp tidak valid', [
+                'sertifikat' => $sertifikat->nomor_sertifikat,
+                'telepon' => $sertifikat->telepon,
+            ]);
+
+            return;
+        }
+
+        $pesan = "Assalamu'alaikum, *{$sertifikat->nama}* 🎉\n\n"
+            . "Selamat, Anda telah menyelesaikan Praktik Kerja Lapangan (PKL) di *LKP ELMUNA*.\n"
+            . "Sertifikat Anda sudah diterbitkan.\n\n"
+            . "Silakan unduh/lihat sertifikat Anda melalui link berikut:\n"
+            . "{$linkDownload}\n\n"
+            . "Terima kasih. Sukses selalu! 🙏";
+
+        try {
+            Http::withHeaders(['Authorization' => config('services.fonnte.token')])
+                ->post(config('services.fonnte.url'), [
+                    'target' => $nomor,
+                    'message' => $pesan,
+                ]);
+
+            Log::info('WhatsApp sertifikat terkirim', [
+                'sertifikat' => $sertifikat->nomor_sertifikat,
+                'nomor' => $nomor,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Gagal kirim WhatsApp sertifikat', [
+                'sertifikat' => $sertifikat->nomor_sertifikat,
+                'nomor' => $nomor,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Normalisasi nomor WA: 08xx / 8xx / +628xx → 628xx.
+     */
+    private function normalisasiNomorWa(?string $telepon): ?string
+    {
+        if (!$telepon) {
+            return null;
+        }
+
+        $nomor = preg_replace('/\D/', '', $telepon);
+
+        if (str_starts_with($nomor, '0')) {
+            $nomor = '62' . substr($nomor, 1);
+        } elseif (str_starts_with($nomor, '8')) {
+            $nomor = '62' . $nomor;
+        }
+
+        return $nomor;
     }
 
     /**

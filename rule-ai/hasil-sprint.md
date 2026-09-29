@@ -3,7 +3,7 @@
 Dokumen ini merangkum hasil pengerjaan setiap sprint beserta daftar file yang
 dibuat dan diubah. Mengacu pada rencana 8 sprint pada BAB 3 (rule-ai.md).
 
-**Status terakhir diperbarui:** 23 September 2026
+**Status terakhir diperbarui:** 29 September 2026
 **Sprint tercapai:** Sprint 1 – Sprint 7
 
 ---
@@ -246,8 +246,7 @@ dijalankan dua kali.
 
 ## Sprint 7 — Pembuatan & Pengiriman Sertifikat
 
-**Status:** SELESAI (bagian inti). Notifikasi Jadwal PKL & tombol Kirim **DITUNDA**
-menunggu konfirmasi.
+**Status:** SELESAI. Notifikasi Jadwal PKL **SELESAI** (tombol manual).
 
 ### Hasil
 
@@ -267,7 +266,20 @@ menunggu konfirmasi.
 - **Halaman Lihat (show)** memuat **preview iframe** seluruh sertifikat (depan
     - background + daftar nilai) sebelum dicetak.
 - Tombol per baris: Lihat, Edit, Hapus (**hard delete**), Cetak, Print Depan,
-  Print Nilai.
+  Print Nilai, **Kirim**.
+- **Tombol Kirim** (29 Sep) — kirim link download bertoken via **Email +
+  WhatsApp** (Fonnte), lalu update `tanggal_kirim` & `status_kirim` jadi
+  `terkirim`. Tombol tampil di semua baris: **Kirim** (oranye solid) saat
+  `belum_terkirim`, **Kirim Ulang** (warna sama) saat `terkirim` — bisa
+  dikirim ulang (resend), konfirmasi menyesuaikan status.
+- **Halaman publik sertifikat** — peserta membuka link
+  `/sertifikat/{token}` (tanpa login) → lihat sertifikat (depan + nilai)
+    - tombol Cetak. Token salah → 404.
+- **Tombol Kirim Jadwal** (29 Sep) — kirim notifikasi jadwal PKL (tanggal
+  mulai & selesai) via **Email + WhatsApp** secara **manual** per baris di
+  Data Peserta. Tidak otomatis saat edit, supaya tidak mengirim berulang
+  kali. Guard: **tanggal mulai wajib terisi** (tanggal selesai opsional —
+  kadang ada perpanjangan PKL), kalau belum → flash gagal.
 - Export Excel data sertifikat (filter tanggal + search).
 - **Sertifikat = snapshot** — data peserta disalin ke `tb_sertifikat_pkl`, tidak
   ada FK ke `tb_peserta_pkl` (sesuai rule-ai.md).
@@ -300,30 +312,36 @@ menunggu konfirmasi.
 
 ### File dibuat
 
-| File                                                     | Keterangan                                                                                    |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `app/Http/Controllers/SertifikatPklController.php`       | index, create, store, show, edit, update, destroy, cetak, cetakPrintDepan, cetakNilai, export |
-| `app/Http/Requests/SertifikatRequest.php`                | Validasi + pesan Bahasa Indonesia                                                             |
-| `resources/views/admin/sertifikat/index.blade.php`       | Daftar sertifikat + filter + Export Excel                                                     |
-| `resources/views/admin/sertifikat/create.blade.php`      | Form buat sertifikat (auto-fill peserta)                                                      |
-| `resources/views/admin/sertifikat/show.blade.php`        | Detail sertifikat                                                                             |
-| `resources/views/admin/sertifikat/edit.blade.php`        | Form edit sertifikat                                                                          |
-| `resources/views/admin/sertifikat/cetak-print.blade.php` | HTML 2 halaman (depan + nilai) untuk `window.print()`                                         |
-| `resources/views/admin/sertifikat/_nilai.blade.php`      | Partial daftar nilai (dipakai cetak print & print nilai)                                      |
-| `resources/views/admin/sertifikat/print-depan.blade.php` | HTML untuk `window.print()` halaman depan                                                     |
-| `resources/views/admin/sertifikat/print-nilai.blade.php` | HTML untuk `window.print()` halaman nilai                                                     |
-| `public/img/sertifikat.webp`                             | Background sertifikat (halaman depan cetak)                                                   |
-| `public/img/qr.webp`                                     | QR code (halaman depan cetak)                                                                 |
-| `public/img/icon1.webp`                                  | Favicon aplikasi                                                                              |
-| `public/img/tanda_tangan.webp`                           | Tanda tangan MUHDORI (halaman depan)                                                          |
-| `public/img/tanda_tangan-2.webp`                         | Tanda tangan SITI SUGIHATI (halaman nilai)                                                    |
+| File                                                     | Keterangan                                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `app/Http/Controllers/SertifikatPklController.php`       | index, create, store, show, edit, update, destroy, cetak, cetakPrintDepan, cetakNilai, kirim, publik, publikCetak, export |
+| `app/Http/Requests/SertifikatRequest.php`                | Validasi + pesan Bahasa Indonesia                                                                                         |
+| `app/Mail/SertifikatTerkirim.php`                        | Mailable email berisi link download sertifikat                                                                            |
+| `app/Mail/JadwalPklDitentukanMail.php`                   | Mailable email berisi jadwal PKL (mulai & selesai)                                                                        |
+| `resources/views/emails/sertifikat-terkirim.blade.php`   | Template email sertifikat terkirim (tema 70-20-10)                                                                        |
+| `resources/views/emails/jadwal-pkl.blade.php`            | Template email jadwal PKL (tema 70-20-10)                                                                                 |
+| `resources/views/sertifikat/publik.blade.php`            | Halaman publik sertifikat bertoken (iframe + tombol cetak)                                                                |
+| `resources/views/admin/sertifikat/index.blade.php`       | Daftar sertifikat + filter + Export Excel                                                                                 |
+| `resources/views/admin/sertifikat/create.blade.php`      | Form buat sertifikat (auto-fill peserta)                                                                                  |
+| `resources/views/admin/sertifikat/show.blade.php`        | Detail sertifikat                                                                                                         |
+| `resources/views/admin/sertifikat/edit.blade.php`        | Form edit sertifikat                                                                                                      |
+| `resources/views/admin/sertifikat/cetak-print.blade.php` | HTML 2 halaman (depan + nilai) untuk `window.print()`                                                                     |
+| `resources/views/admin/sertifikat/_nilai.blade.php`      | Partial daftar nilai (dipakai cetak print & print nilai)                                                                  |
+| `resources/views/admin/sertifikat/print-depan.blade.php` | HTML untuk `window.print()` halaman depan                                                                                 |
+| `resources/views/admin/sertifikat/print-nilai.blade.php` | HTML untuk `window.print()` halaman nilai                                                                                 |
+| `public/img/sertifikat.webp`                             | Background sertifikat (halaman depan cetak)                                                                               |
+| `public/img/qr.webp`                                     | QR code (halaman depan cetak)                                                                                             |
+| `public/img/icon1.webp`                                  | Favicon aplikasi                                                                                                          |
+| `public/img/tanda_tangan.webp`                           | Tanda tangan MUHDORI (halaman depan)                                                                                      |
+| `public/img/tanda_tangan-2.webp`                         | Tanda tangan SITI SUGIHATI (halaman nilai)                                                                                |
 
 ### File diubah
 
-| File                                                 | Keterangan                         |
-| ---------------------------------------------------- | ---------------------------------- |
-| `routes/web.php`                                     | 11 route sertifikat di group admin |
-| `resources/views/admin/data-peserta/index.blade.php` | Tombol Buat Sertifikat per baris   |
+| File                                                 | Keterangan                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `routes/web.php`                                     | 13 route sertifikat (11 admin + 2 publik)                    |
+| `resources/views/admin/data-peserta/index.blade.php` | Tombol Buat Sertifikat per baris                             |
+| `resources/views/admin/sertifikat/index.blade.php`   | Tombol Kirim / Kirim Ulang per baris (warna sama, teks beda) |
 
 ### File dihapus
 
@@ -354,13 +372,26 @@ menunggu konfirmasi.
 - **Preview di halaman Lihat** → iframe memuat halaman cetak lengkap (depan +
   background + nilai), auto-print tidak aktif di iframe, nol 404.
 
-### DITUNDA (menunggu konfirmasi)
+### Pengujian Tombol Kirim (29 Sep 2026)
 
-- **Tombol Kirim** — kirim link download bertoken via Email + WhatsApp,
-  update `tanggal_kirim` & `status_kirim`, plus route publik `/sertifikat/{token}`.
-- **Notifikasi Jadwal PKL** — Event `JadwalPklDitentukan` → Listener → Job,
-  dengan guard `isDirty('tanggal_mulai_pkl')` di `DataPesertaController@update`.
-  Jangan daftarkan EventServiceProvider manual (lihat catatan bug Sprint 6).
+- **Kirim** → flash sukses, status jadi **Terkirim**, `tanggal_kirim` terisi.
+- **Kirim Ulang** (sertifikat sudah terkirim) → dialog konfirmasi
+  "sudah dikirim. Kirim ulang?", flash sukses, status tetap Terkirim,
+  `tanggal_kirim` ter-update.
+- **Email** terkirim ke `fauzan.xmm2@gmail.com` (log `Email sertifikat terkirim`).
+- **WhatsApp** terkirim ke `6281802026412` (nomor ternormalisasi dari
+  `081802026412`, log `WhatsApp sertifikat terkirim`).
+- **Halaman publik** `/sertifikat/{token}` → tampil sertifikat lengkap (depan +
+  nilai) via iframe, tombol Cetak ada, auto-print tidak aktif di iframe.
+- **Token salah** → 404.
+
+### Pengujian Kirim Jadwal (29 Sep 2026)
+
+- **Kirim Jadwal** (tanggal mulai terisi) → flash sukses, email + WA terkirim
+  (log `Notifikasi jadwal email terkirim` & `Notifikasi jadwal WhatsApp terkirim`).
+- **Guard** — tanggal mulai kosong → flash gagal, tidak ada pengiriman.
+- **Tanggal selesai opsional** — kalau kosong, pesan hanya memuat tanggal mulai
+  (perpanjangan PKL).
 
 ---
 

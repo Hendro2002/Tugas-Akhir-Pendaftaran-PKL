@@ -116,6 +116,14 @@
                                     Buat Sertifikat
                                 </a>
 
+                                {{-- Tombol Kirim Jadwal: kirim notifikasi jadwal PKL manual (Sprint 7) --}}
+                                <form method="POST" action="{{ route('data-peserta.kirim-jadwal', $p->id_peserta_pkl) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Kirim jadwal PKL &quot;{{ $p->nama }}&quot; via Email &amp; WhatsApp?');">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Kirim Jadwal</button>
+                                </form>
+
                                 <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
                                     data-bs-target="#modalHapus"
                                     data-action="{{ route('data-peserta.destroy', $p->id_peserta_pkl) }}"
