@@ -90,6 +90,7 @@ class PendaftaranRequest extends FormRequest
 
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal 255 karakter.',
 
             'nama_ayah.required' => 'Nama ayah wajib diisi.',
 

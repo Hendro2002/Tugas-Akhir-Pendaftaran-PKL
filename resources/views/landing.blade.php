@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -88,14 +89,14 @@
             border-radius: 16px;
             background: #FFFFFF;
             box-shadow: 0 1px 2px rgba(18, 59, 99, .06),
-                        0 8px 24px rgba(18, 59, 99, .10);
+                0 8px 24px rgba(18, 59, 99, .10);
             transition: transform .18s ease, box-shadow .18s ease;
         }
 
         .card-3d:hover {
             transform: translateY(-4px);
             box-shadow: 0 4px 8px rgba(18, 59, 99, .08),
-                        0 16px 36px rgba(18, 59, 99, .16);
+                0 16px 36px rgba(18, 59, 99, .16);
         }
 
         .step-number {
@@ -121,6 +122,7 @@
         }
     </style>
 </head>
+
 <body>
 
     {{-- Navbar --}}
@@ -132,13 +134,6 @@
             </div>
         </div>
     </nav>
-
-    {{-- Pesan sukses setelah submit form --}}
-    @if (session('sukses'))
-        <div class="container mt-3">
-            <div class="alert alert-success mb-0">{{ session('sukses') }}</div>
-        </div>
-    @endif
 
     {{-- Hero --}}
     <section class="hero">
@@ -253,4 +248,5 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

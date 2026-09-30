@@ -25,6 +25,6 @@ class SertifikatTerkirim extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Sertifikat PKL Elmuna — ' . $this->sertifikat->nama);
+        return new Envelope(subject: 'Sertifikat PKL Elmuna — '.$this->sertifikat->nama);
     }
 }

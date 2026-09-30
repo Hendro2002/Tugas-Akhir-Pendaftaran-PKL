@@ -48,9 +48,10 @@ class PenerimaanPesertaController extends Controller
 
         // Peserta yang sudah diterima bukan bagian modul ini
         if (! in_array($peserta->status_pendaftaran, ['pending', 'ditolak'])) {
+            sweetalert()->error('Data peserta ini sudah diproses.');
+
             return redirect()
-                ->route('penerimaan.index')
-                ->with('error', 'Data peserta ini sudah diproses.');
+                ->route('penerimaan.index');
         }
 
         return view('admin.penerimaan.show', compact('peserta'));
@@ -65,9 +66,10 @@ class PenerimaanPesertaController extends Controller
 
         // Cegah aksi ganda
         if ($peserta->status_pendaftaran !== 'pending') {
+            sweetalert()->error('Status peserta sudah diproses sebelumnya.');
+
             return redirect()
-                ->route('penerimaan.index')
-                ->with('error', 'Status peserta sudah diproses sebelumnya.');
+                ->route('penerimaan.index');
         }
 
         $peserta->update(['status_pendaftaran' => 'diterima']);
@@ -75,9 +77,10 @@ class PenerimaanPesertaController extends Controller
         // Picu notifikasi otomatis (email + WhatsApp) lewat queue
         StatusPendaftaranBerubah::dispatch($peserta, 'diterima');
 
+        sweetalert()->success('Peserta "'.$peserta->nama.'" berhasil diterima.');
+
         return redirect()
-            ->route('penerimaan.index')
-            ->with('sukses', 'Peserta "' . $peserta->nama . '" berhasil diterima.');
+            ->route('penerimaan.index');
     }
 
     /**
@@ -88,9 +91,10 @@ class PenerimaanPesertaController extends Controller
         $peserta = PesertaPkl::findOrFail($id);
 
         if ($peserta->status_pendaftaran !== 'pending') {
+            sweetalert()->error('Status peserta sudah diproses sebelumnya.');
+
             return redirect()
-                ->route('penerimaan.index')
-                ->with('error', 'Status peserta sudah diproses sebelumnya.');
+                ->route('penerimaan.index');
         }
 
         $peserta->update(['status_pendaftaran' => 'ditolak']);
@@ -98,8 +102,9 @@ class PenerimaanPesertaController extends Controller
         // Picu notifikasi otomatis (email + WhatsApp) lewat queue
         StatusPendaftaranBerubah::dispatch($peserta, 'ditolak');
 
+        sweetalert()->success('Peserta "'.$peserta->nama.'" ditolak.');
+
         return redirect()
-            ->route('penerimaan.index')
-            ->with('sukses', 'Peserta "' . $peserta->nama . '" ditolak.');
+            ->route('penerimaan.index');
     }
 }

@@ -13,9 +13,11 @@
         </a>
     </div>
 
-    @if (session('sukses'))
-        <div class="alert alert-success">{{ session('sukses') }}</div>
-    @endif
+    <div class="mb-2">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+            &#9776; Tampilkan Semua Data
+        </button>
+    </div>
 
     <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
         <div class="table-responsive">
@@ -27,6 +29,22 @@
                         <th>NIS</th>
                         <th>Asal Sekolah</th>
                         <th>Dihapus Pada</th>
+                        <th class="col-extra d-none">NIK</th>
+                        <th class="col-extra d-none">Jenis Kelamin</th>
+                        <th class="col-extra d-none">Tempat Lahir</th>
+                        <th class="col-extra d-none">Tanggal Lahir</th>
+                        <th class="col-extra d-none">Agama</th>
+                        <th class="col-extra d-none">Alamat</th>
+                        <th class="col-extra d-none">Kecamatan</th>
+                        <th class="col-extra d-none">Kabupaten</th>
+                        <th class="col-extra d-none">Kode Pos</th>
+                        <th class="col-extra d-none">Telepon</th>
+                        <th class="col-extra d-none">Email</th>
+                        <th class="col-extra d-none">Nama Ayah</th>
+                        <th class="col-extra d-none">Nama Ibu</th>
+                        <th class="col-extra d-none">Jurusan</th>
+                        <th class="col-extra d-none">Status Pendaftaran</th>
+                        <th class="col-extra d-none">Status PKL</th>
                         <th style="width:220px;">Aksi</th>
                     </tr>
                 </thead>
@@ -38,18 +56,35 @@
                             <td>{{ $p->nis }}</td>
                             <td>{{ $p->asal_sekolah }}</td>
                             <td>{{ $p->deleted_at?->format('d-m-Y H:i') }}</td>
+                            <td class="col-extra d-none">{{ $p->nik }}</td>
+                            <td class="col-extra d-none">{{ $p->jenis_kelamin }}</td>
+                            <td class="col-extra d-none">{{ $p->tempat_lahir }}</td>
+                            <td class="col-extra d-none">{{ $p->tanggal_lahir?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $p->agama }}</td>
+                            <td class="col-extra d-none">{{ $p->alamat }}</td>
+                            <td class="col-extra d-none">{{ $p->kecamatan }}</td>
+                            <td class="col-extra d-none">{{ $p->kabupaten }}</td>
+                            <td class="col-extra d-none">{{ $p->kode_pos }}</td>
+                            <td class="col-extra d-none">{{ $p->telepon }}</td>
+                            <td class="col-extra d-none">{{ $p->email }}</td>
+                            <td class="col-extra d-none">{{ $p->nama_ayah }}</td>
+                            <td class="col-extra d-none">{{ $p->nama_ibu }}</td>
+                            <td class="col-extra d-none">{{ $p->jurusan }}</td>
+                            <td class="col-extra d-none">
+                                {{ ucfirst(str_replace('_', ' ', (string) $p->status_pendaftaran)) }}</td>
+                            <td class="col-extra d-none">{{ ucfirst(str_replace('_', ' ', (string) $p->status_pkl)) }}</td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-success"
-                                        data-bs-toggle="modal" data-bs-target="#modalRestore"
-                                        data-action="{{ route('data-peserta.restore', $p->id_peserta_pkl) }}"
-                                        data-nama="{{ $p->nama }}">
+                                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                                    data-bs-target="#modalRestore"
+                                    data-action="{{ route('data-peserta.restore', $p->id_peserta_pkl) }}"
+                                    data-nama="{{ $p->nama }}">
                                     Restore
                                 </button>
 
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal" data-bs-target="#modalHapusPermanen"
-                                        data-action="{{ route('data-peserta.hapus-permanen', $p->id_peserta_pkl) }}"
-                                        data-nama="{{ $p->nama }}">
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                    data-bs-target="#modalHapusPermanen"
+                                    data-action="{{ route('data-peserta.hapus-permanen', $p->id_peserta_pkl) }}"
+                                    data-nama="{{ $p->nama }}">
                                     Hapus Permanen
                                 </button>
                             </td>
@@ -114,24 +149,37 @@
             </div>
         </div>
     </div>
+
+    {{-- Panel samping: detail peserta --}}
 @endsection
 
 @push('scripts')
-<script>
-    var modalRestore = document.getElementById('modalRestore');
-    modalRestore.addEventListener('show.bs.modal', function (event) {
-        var tombol = event.relatedTarget;
-        document.getElementById('pesanRestore').textContent =
-            'Kembalikan data peserta "' + tombol.getAttribute('data-nama') + '" ke daftar peserta aktif?';
-        document.getElementById('formRestore').setAttribute('action', tombol.getAttribute('data-action'));
-    });
+    <script>
+        var modalRestore = document.getElementById('modalRestore');
+        modalRestore.addEventListener('show.bs.modal', function(event) {
+            var tombol = event.relatedTarget;
+            document.getElementById('pesanRestore').textContent =
+                'Kembalikan data peserta "' + tombol.getAttribute('data-nama') + '" ke daftar peserta aktif?';
+            document.getElementById('formRestore').setAttribute('action', tombol.getAttribute('data-action'));
+        });
 
-    var modalHapusPermanen = document.getElementById('modalHapusPermanen');
-    modalHapusPermanen.addEventListener('show.bs.modal', function (event) {
-        var tombol = event.relatedTarget;
-        document.getElementById('pesanHapusPermanen').textContent =
-            'Hapus PERMANEN peserta "' + tombol.getAttribute('data-nama') + '"? Data tidak dapat dikembalikan lagi.';
-        document.getElementById('formHapusPermanen').setAttribute('action', tombol.getAttribute('data-action'));
-    });
-</script>
+        var modalHapusPermanen = document.getElementById('modalHapusPermanen');
+        modalHapusPermanen.addEventListener('show.bs.modal', function(event) {
+            var tombol = event.relatedTarget;
+            document.getElementById('pesanHapusPermanen').textContent =
+                'Hapus PERMANEN peserta "' + tombol.getAttribute('data-nama') +
+                '"? Data tidak dapat dikembalikan lagi.';
+            document.getElementById('formHapusPermanen').setAttribute('action', tombol.getAttribute('data-action'));
+        });
+
+        // Tombol toggle: tampilkan semua / sebagian kolom
+        var expanded = false;
+        document.getElementById('btnExpandAll').addEventListener('click', function() {
+            expanded = !expanded;
+            document.querySelectorAll('.col-extra').forEach(function(el) {
+                el.classList.toggle('d-none', !expanded);
+            });
+            this.innerHTML = expanded ? '&#9776; Tampilkan Sebagian Data' : '&#9776; Tampilkan Semua Data';
+        });
+    </script>
 @endpush

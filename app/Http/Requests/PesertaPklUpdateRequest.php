@@ -45,8 +45,10 @@ class PesertaPklUpdateRequest extends FormRequest
             'jurusan' => 'required|string|max:255',
 
             // Data PKL
-            'tanggal_mulai_pkl' => 'required|date',
-            'tanggal_selesai_pkl' => 'required|date|after_or_equal:tanggal_mulai_pkl',
+            // Tanggal PKL opsional saat edit. Wajib diisi terpisah saat
+            // admin menekan tombol "Kirim Jadwal" (lihat DataPesertaController).
+            'tanggal_mulai_pkl' => 'nullable|date',
+            'tanggal_selesai_pkl' => 'nullable|date|after_or_equal:tanggal_mulai_pkl',
             'status_pkl' => 'required|in:belum_mulai,berlangsung,selesai',
         ];
     }
@@ -99,10 +101,8 @@ class PesertaPklUpdateRequest extends FormRequest
 
             'jurusan.required' => 'Jurusan wajib diisi.',
 
-            'tanggal_mulai_pkl.required' => 'Tanggal mulai PKL wajib diisi.',
             'tanggal_mulai_pkl.date' => 'Format tanggal mulai PKL tidak valid.',
 
-            'tanggal_selesai_pkl.required' => 'Tanggal selesai PKL wajib diisi.',
             'tanggal_selesai_pkl.date' => 'Format tanggal selesai PKL tidak valid.',
             'tanggal_selesai_pkl.after_or_equal' => 'Tanggal selesai harus setelah atau sama dengan tanggal mulai.',
 

@@ -5,9 +5,11 @@ use App\Http\Controllers\DataPesertaController;
 use App\Http\Controllers\FotoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PendaftaranController;
-use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PenerimaanPesertaController;
+use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\SertifikatPklController;
+use App\Models\PesertaPkl;
+use App\Models\SertifikatPkl;
 use Illuminate\Support\Facades\Route;
 
 // ===== Route publik (peserta, tanpa login) =====
@@ -35,7 +37,11 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // ===== Route admin (wajib login) =====
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
+        return view('admin.dashboard', [
+            'totalMenunggu' => PesertaPkl::where('status_pendaftaran', 'pending')->count(),
+            'totalDiterima' => PesertaPkl::where('status_pendaftaran', 'diterima')->count(),
+            'totalSertifikat' => SertifikatPkl::count(),
+        ]);
     })->name('dashboard');
 
     // Modul Penerimaan Peserta PKL (Sprint 4)

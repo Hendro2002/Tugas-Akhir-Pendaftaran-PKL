@@ -10,6 +10,7 @@ class PesertaPkl extends Model
     use SoftDeletes;
 
     protected $table = 'tb_peserta_pkl';
+
     protected $primaryKey = 'id_peserta_pkl';
 
     protected $fillable = [

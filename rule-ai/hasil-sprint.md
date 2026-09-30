@@ -3,8 +3,9 @@
 Dokumen ini merangkum hasil pengerjaan setiap sprint beserta daftar file yang
 dibuat dan diubah. Mengacu pada rencana 8 sprint pada BAB 3 (rule-ai.md).
 
-**Status terakhir diperbarui:** 29 September 2026
-**Sprint tercapai:** Sprint 1 – Sprint 7
+**Status terakhir diperbarui:** 30 September 2026
+**Sprint tercapai:** Sprint 1 – Sprint 9
+**Catatan:** Section B (UAT) Sprint 8 masih menunggu data responden.
 
 ---
 
@@ -397,15 +398,108 @@ dijalankan dua kali.
 
 ## Sprint 8 — Pengujian Sistem
 
-**Status:** BELUM DIMULAI
+**Status:** BLACK BOX SELESAI — UAT MENUNGGU DATA RESPONDEN (29 Sep 2026)
 
-Rencana (dari rule-ai.md):
+Detail lengkap: `rule-ai/hasil-pengujian-sprint-8.md`.
+Pembahasan tiap bug (penyebab, analisis, cara perbaiki):
+`rule-ai/hasil-perbaikan-bug-sprint-8.md`.
 
-- Black Box Testing seluruh fitur.
-- User Acceptance Testing (UAT) skala Likert.
-- Perbaikan bug hasil pengujian.
+### Black Box Testing — 48 test case, 48 PASS / 0 FAIL
+
+| Modul           | ID        | Hasil                             |
+| --------------- | --------- | --------------------------------- |
+| A1 Landing Page | BB-01..03 | 3 PASS                            |
+| A2 Pendaftaran  | BB-04..09 | 6 PASS (BB-09 = keputusan desain) |
+| A3 Login        | BB-10..13 | 4 PASS                            |
+| A4 Dashboard    | BB-14     | 1 PASS (diperbaiki Sprint 8)      |
+| A5 Penerimaan   | BB-15..19 | 5 PASS                            |
+| A6 Data Peserta | BB-20..31 | 12 PASS (BB-25, BB-30 diperbaiki) |
+| A7 Sertifikat   | BB-32..44 | 13 PASS                           |
+| A8 Pengaturan   | BB-45..48 | 4 PASS                            |
+
+### Temuan & tindak lanjut
+
+1. **BB-14** — dashboard menampilkan angka placeholder `0`.
+   **Bug.** Fix: `routes/web.php` mengirim `totalMenunggu`/`totalDiterima`/
+   `totalSertifikat` ke view. Retest: 0 / 2 / 2 sesuai data.
+2. **BB-30** — flash `gagal` (guard "Kirim Jadwal") tidak pernah dirender.
+   **Bug.** Fix: tambah blok `@if (session('gagal'))` di
+   `data-peserta/index.blade.php`. Retest: flash tampil sebagai `alert-warning`.
+3. **BB-09** — NIK/email duplikat saat pendaftaran. **Bukan bug.** Peserta boleh
+   mendaftar ulang (PKL ulang di tahun berikutnya, atau PKL kedua di instansi
+   berbeda), dan sistem ini bukan sistem verifikasi identitas. Perbaikan
+   `unique` yang sempat dibuat **dibatalkan**; migration di-rollback lalu dihapus.
+4. **BB-25** — tanggal PKL kosong di form edit. **Penyesuaian requirement.**
+   Validasi di form edit dihapus (`nullable`); kewajiban diisi dipindahkan ke
+   titik aksi **Kirim Jadwal** (sudah ada) dan **Buat Sertifikat** (guard baru di
+   `SertifikatPklController::create()`).
+
+### UAT (Likert) — belum ada data
+
+- Instrumen siap: `rule-ai/instrumen-uat-likert.md` (14 pernyataan).
+- Isi skor: `rule-ai/data-uat.csv`.
+- Rekap otomatis: `php rule-ai/uat-rekap.php`.
+- Skor **tidak dikarang** — menunggu pengisian responden (3 admin + 5 peserta).
+
+### Deliverable
+
+- 2 dokumen baru di `rule-ai/` (hasil pengujian + instrumen UAT).
+- 4 file sumber diperbaiki.
+- `phpunit` OK (2 tests).
 
 ---
+
+## Sprint 9 — Tombol Expand (SELESAI)
+
+**Status:** SELESAI (30 Sep 2026).
+**Sumber:** masukan client (Elmuna) + jawaban kuesioner.
+**Kuesioner & jawaban lengkap:** `rule-ai/pertanyaan-client-sprint-9.md`
+
+### Keputusan desain final
+
+Client awalnya memilih panel samping (A3), lalu setelah melihat hasilnya
+memutuskan **expand tabel**: tombol toggle yang menampilkan seluruh kolom
+atau sebagian kolom. Panel samping (offcanvas) dibatalkan.
+
+### Hasil
+
+- **Tombol toggle** di kanan atas tabel: "☰ Tampilkan Semua Data" ↔
+  "☰ Tampilkan Sebagian Data". Berlaku ke seluruh baris sekaligus.
+- Kolom ringkas yang sekarang tampil tetap. Saat expand, **seluruh kolom
+  yang tersisa** dimunculkan (class `col-extra d-none`, di-toggle dengan
+  `classList.toggle('d-none')`).
+- Berlaku di **4 tabel admin**: Data Peserta, Data Terhapus, Penerimaan
+  Peserta, dan Sertifikat.
+- Semua baris terbuka bersamaan (satu toggle per halaman).
+- Perubahan UI (warna, layout, tipografi) tetap ditunda ke sprint berikutnya.
+
+### File diubah
+
+| File                                                        | Keterangan                  |
+| ----------------------------------------------------------- | --------------------------- |
+| `resources/views/admin/data-peserta/index.blade.php`        | 15 kolom ekstra + toggle JS |
+| `resources/views/admin/data-peserta/terhapus.blade.php`     | 16 kolom ekstra + toggle JS |
+| `resources/views/admin/penerimaan/index.blade.php`          | 13 kolom ekstra + toggle JS |
+| `resources/views/admin/sertifikat/index.blade.php`          | 18 kolom ekstra + toggle JS |
+| `resources/views/admin/partials/panel-peserta.blade.php`    | Dihapus (tidak terpakai)    |
+| `resources/views/admin/partials/panel-sertifikat.blade.php` | Dihapus (tidak terpakai)    |
+
+### Catatan
+
+- Kolom ekstra per tabel berbeda sesuai model: `tb_peserta_pkl` (NIK, JK,
+  TTL, Agama, Alamat, Kecamatan, Kabupaten, Kode Pos, Telepon, Email,
+  Ayah, Ibu, Jurusan, Status Pendaftaran), `tb_sertifikat_pkl` (TTL, Email,
+  Telepon, Tanggal PKL, Mata Pelajaran 1-5 + Hasil 1-5, Tanggal Kirim,
+  Token).
+- Diuji di browser: toggle 2 arah bekerja di Data Peserta & Sertifikat,
+  0 error JavaScript. Halaman Penerimaan & Terhapus kosong (belum ada data)
+  tapi tombol & struktur kolom sudah benar.
+- Modal hapus/konfirmasi di tiap halaman tetap utuh.
+
+### Di luar lingkup sprint ini
+
+Perubahan UI (warna, layout, tipografi, density tabel) — masuk sprint
+berikutnya sesuai prioritas client.
 
 ## Catatan Global
 

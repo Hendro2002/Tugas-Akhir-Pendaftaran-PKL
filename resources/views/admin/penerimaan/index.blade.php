@@ -10,31 +10,28 @@
         </div>
     </div>
 
-    {{-- Alert flash --}}
-    @if (session('sukses'))
-        <div class="alert alert-success">{{ session('sukses') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
     {{-- Tab --}}
-    <ul class="nav nav-tabs mb-3">
-        <li class="nav-item">
-            <a class="nav-link {{ $tab === 'menunggu' ? 'active' : '' }}"
-                href="{{ route('penerimaan.index', ['tab' => 'menunggu']) }}">
-                Menunggu
-                <span class="badge rounded-pill text-bg-warning ms-1">{{ $countMenunggu }}</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ $tab === 'ditolak' ? 'active' : '' }}"
-                href="{{ route('penerimaan.index', ['tab' => 'ditolak']) }}">
-                Ditolak
-                <span class="badge rounded-pill text-bg-danger ms-1">{{ $countDitolak }}</span>
-            </a>
-        </li>
-    </ul>
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <ul class="nav nav-tabs mb-0">
+            <li class="nav-item">
+                <a class="nav-link {{ $tab === 'menunggu' ? 'active' : '' }}"
+                    href="{{ route('penerimaan.index', ['tab' => 'menunggu']) }}">
+                    Menunggu
+                    <span class="badge rounded-pill text-bg-warning ms-1">{{ $countMenunggu }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ $tab === 'ditolak' ? 'active' : '' }}"
+                    href="{{ route('penerimaan.index', ['tab' => 'ditolak']) }}">
+                    Ditolak
+                    <span class="badge rounded-pill text-bg-danger ms-1">{{ $countDitolak }}</span>
+                </a>
+            </li>
+        </ul>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+            &#9776; Tampilkan Semua Data
+        </button>
+    </div>
 
     {{-- Tabel --}}
     <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
@@ -48,6 +45,19 @@
                         <th>Asal Sekolah</th>
                         <th>Jurusan</th>
                         <th>Email</th>
+                        <th class="col-extra d-none">NIK</th>
+                        <th class="col-extra d-none">Jenis Kelamin</th>
+                        <th class="col-extra d-none">Tempat Lahir</th>
+                        <th class="col-extra d-none">Tanggal Lahir</th>
+                        <th class="col-extra d-none">Agama</th>
+                        <th class="col-extra d-none">Alamat</th>
+                        <th class="col-extra d-none">Kecamatan</th>
+                        <th class="col-extra d-none">Kabupaten</th>
+                        <th class="col-extra d-none">Kode Pos</th>
+                        <th class="col-extra d-none">Telepon</th>
+                        <th class="col-extra d-none">Nama Ayah</th>
+                        <th class="col-extra d-none">Nama Ibu</th>
+                        <th class="col-extra d-none">Status Pendaftaran</th>
                         <th style="width:220px;">Aksi</th>
                     </tr>
                 </thead>
@@ -60,6 +70,20 @@
                             <td>{{ $p->asal_sekolah }}</td>
                             <td>{{ $p->jurusan }}</td>
                             <td>{{ $p->email }}</td>
+                            <td class="col-extra d-none">{{ $p->nik }}</td>
+                            <td class="col-extra d-none">{{ $p->jenis_kelamin }}</td>
+                            <td class="col-extra d-none">{{ $p->tempat_lahir }}</td>
+                            <td class="col-extra d-none">{{ $p->tanggal_lahir?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $p->agama }}</td>
+                            <td class="col-extra d-none">{{ $p->alamat }}</td>
+                            <td class="col-extra d-none">{{ $p->kecamatan }}</td>
+                            <td class="col-extra d-none">{{ $p->kabupaten }}</td>
+                            <td class="col-extra d-none">{{ $p->kode_pos }}</td>
+                            <td class="col-extra d-none">{{ $p->telepon }}</td>
+                            <td class="col-extra d-none">{{ $p->nama_ayah }}</td>
+                            <td class="col-extra d-none">{{ $p->nama_ibu }}</td>
+                            <td class="col-extra d-none">
+                                {{ ucfirst(str_replace('_', ' ', (string) $p->status_pendaftaran)) }}</td>
                             <td>
                                 <a href="{{ route('penerimaan.show', $p->id_peserta_pkl) }}"
                                     class="btn btn-sm btn-outline-secondary">Detail</a>
@@ -125,6 +149,8 @@
             </div>
         </div>
     </div>
+
+    {{-- Panel samping: detail peserta --}}
 @endsection
 
 @push('scripts')
@@ -156,6 +182,16 @@
 
             // Reset kondisi tombol (bisa terklik lagi) tiap modal dibuka
             btn.disabled = false;
+        });
+
+        // Tombol toggle: tampilkan semua / sebagian kolom
+        var expanded = false;
+        document.getElementById('btnExpandAll').addEventListener('click', function() {
+            expanded = !expanded;
+            document.querySelectorAll('.col-extra').forEach(function(el) {
+                el.classList.toggle('d-none', !expanded);
+            });
+            this.innerHTML = expanded ? '&#9776; Tampilkan Sebagian Data' : '&#9776; Tampilkan Semua Data';
         });
     </script>
 @endpush

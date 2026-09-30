@@ -25,6 +25,6 @@ class JadwalPklDitentukanMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Jadwal PKL Elmuna — ' . $this->peserta->nama);
+        return new Envelope(subject: 'Jadwal PKL Elmuna — '.$this->peserta->nama);
     }
 }

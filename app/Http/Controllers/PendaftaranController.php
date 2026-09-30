@@ -28,8 +28,9 @@ class PendaftaranController extends Controller
 
         PesertaPkl::create($data);
 
+        sweetalert()->success('Pendaftaran berhasil dikirim. Silakan menunggu validasi dari admin.');
+
         return redirect()
-            ->route('landing')
-            ->with('sukses', 'Pendaftaran berhasil dikirim. Silakan menunggu validasi dari admin.');
+            ->route('landing');
     }
 }

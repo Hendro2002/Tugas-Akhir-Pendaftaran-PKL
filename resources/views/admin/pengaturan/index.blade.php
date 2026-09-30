@@ -20,11 +20,6 @@
                         Username dipakai untuk login &amp; tampil di navbar.
                     </p>
 
-                    @if (session('suksesUsername'))
-                        <div class="alert alert-success py-2" style="font-size:.85rem;">{{ session('suksesUsername') }}
-                        </div>
-                    @endif
-
                     <form method="POST" action="{{ route('pengaturan.username') }}">
                         @csrf
                         @method('PUT')
@@ -55,11 +50,6 @@
                     <p class="text-muted mb-3" style="font-size:.85rem;">
                         Password minimal 8 karakter.
                     </p>
-
-                    @if (session('suksesPassword'))
-                        <div class="alert alert-success py-2" style="font-size:.85rem;">{{ session('suksesPassword') }}
-                        </div>
-                    @endif
 
                     <form method="POST" action="{{ route('pengaturan.password') }}">
                         @csrf

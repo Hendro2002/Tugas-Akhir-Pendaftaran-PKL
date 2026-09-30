@@ -78,6 +78,7 @@ class KirimNotifikasiPeserta implements ShouldQueue
                 'peserta' => $this->peserta->nama,
                 'telepon' => $this->peserta->telepon,
             ]);
+
             return;
         }
 
@@ -136,7 +137,7 @@ class KirimNotifikasiPeserta implements ShouldQueue
 
         // 62xxx yang sudah benar tidak diubah
         if (! str_starts_with($nomor, '62')) {
-            $nomor = '62' . $nomor;
+            $nomor = '62'.$nomor;
         }
 
         return $nomor;
@@ -151,20 +152,20 @@ class KirimNotifikasiPeserta implements ShouldQueue
 
         if ($this->statusBaru === 'diterima') {
             return "Selamat, {$nama}! 🎉\n\n"
-                . "Pendaftaran PKL (Praktik Kerja Lapangan) Anda di *Elmuna* telah *DITERIMA*.\n\n"
-                . "Berikut data pendaftaran Anda:\n"
-                . "• NIS: {$this->peserta->nis}\n"
-                . "• Asal Sekolah: {$this->peserta->asal_sekolah}\n"
-                . "• Jurusan: {$this->peserta->jurusan}\n\n"
-                . "Jadwal PKL (tanggal mulai & selesai) akan diinformasikan kemudian oleh admin Elmuna. "
-                . "Mohon pantau pesan WhatsApp/email Anda.\n\n"
-                . "Terima kasih telah memilih Elmuna. Sampai jumpa! 🙌";
+                ."Pendaftaran PKL (Praktik Kerja Lapangan) Anda di *Elmuna* telah *DITERIMA*.\n\n"
+                ."Berikut data pendaftaran Anda:\n"
+                ."• NIS: {$this->peserta->nis}\n"
+                ."• Asal Sekolah: {$this->peserta->asal_sekolah}\n"
+                ."• Jurusan: {$this->peserta->jurusan}\n\n"
+                .'Jadwal PKL (tanggal mulai & selesai) akan diinformasikan kemudian oleh admin Elmuna. '
+                ."Mohon pantau pesan WhatsApp/email Anda.\n\n"
+                .'Terima kasih telah memilih Elmuna. Sampai jumpa! 🙌';
         }
 
         return "Halo, {$nama}.\n\n"
-            . "Terima kasih telah mendaftar PKL (Praktik Kerja Lapangan) di *Elmuna*. "
-            . "Setelah kami tinjau, mohon maaf pendaftaran Anda *DITOLAK* pada kesempatan ini.\n\n"
-            . "Untuk informasi lebih lanjut, silakan hubungi pihak Elmuna melalui kontak resmi.\n\n"
-            . "Terima kasih atas pengertian Anda.";
+            .'Terima kasih telah mendaftar PKL (Praktik Kerja Lapangan) di *Elmuna*. '
+            ."Setelah kami tinjau, mohon maaf pendaftaran Anda *DITOLAK* pada kesempatan ini.\n\n"
+            ."Untuk informasi lebih lanjut, silakan hubungi pihak Elmuna melalui kontak resmi.\n\n"
+            .'Terima kasih atas pengertian Anda.';
     }
 }

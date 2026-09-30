@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UbahPasswordRequest;
 use App\Http\Requests\UbahUsernameRequest;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class PengaturanController extends Controller
@@ -21,16 +22,17 @@ class PengaturanController extends Controller
      */
     public function updateUsername(UbahUsernameRequest $request)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $user->update([
             'name' => $request->username,
         ]);
 
+        sweetalert()->success('Username berhasil diubah menjadi "'.$request->username.'".');
+
         return redirect()
-            ->route('pengaturan.index')
-            ->with('suksesUsername', 'Username berhasil diubah menjadi "' . $request->username . '".');
+            ->route('pengaturan.index');
     }
 
     /**
@@ -38,15 +40,16 @@ class PengaturanController extends Controller
      */
     public function updatePassword(UbahPasswordRequest $request)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $user->update([
             'password' => $request->password_baru,
         ]);
 
+        sweetalert()->success('Password berhasil diubah.');
+
         return redirect()
-            ->route('pengaturan.index')
-            ->with('suksesPassword', 'Password berhasil diubah.');
+            ->route('pengaturan.index');
     }
 }

@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Font;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class DataPesertaController extends Controller
 {
@@ -60,9 +60,10 @@ class DataPesertaController extends Controller
 
         $peserta->update($request->validated());
 
+        sweetalert()->success('Data peserta "'.$peserta->nama.'" berhasil diperbarui.');
+
         return redirect()
-            ->route('data-peserta.index')
-            ->with('sukses', 'Data peserta "' . $peserta->nama . '" berhasil diperbarui.');
+            ->route('data-peserta.index');
     }
 
     /**
@@ -75,17 +76,19 @@ class DataPesertaController extends Controller
         $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id);
 
         if (! $peserta->tanggal_mulai_pkl) {
+            sweetalert()->warning('Jadwal PKL "'.$peserta->nama.'" belum lengkap. Isi tanggal mulai dulu.');
+
             return redirect()
-                ->route('data-peserta.index')
-                ->with('gagal', 'Jadwal PKL "' . $peserta->nama . '" belum lengkap. Isi tanggal mulai dulu.');
+                ->route('data-peserta.index');
         }
 
         $this->kirimEmailJadwal($peserta);
         $this->kirimWhatsappJadwal($peserta);
 
+        sweetalert()->success('Jadwal PKL "'.$peserta->nama.'" berhasil dikirim via Email & WhatsApp.');
+
         return redirect()
-            ->route('data-peserta.index')
-            ->with('sukses', 'Jadwal PKL "' . $peserta->nama . '" berhasil dikirim via Email & WhatsApp.');
+            ->route('data-peserta.index');
     }
 
     /**
@@ -122,6 +125,7 @@ class DataPesertaController extends Controller
                 'peserta' => $peserta->nama,
                 'telepon' => $peserta->telepon,
             ]);
+
             return;
         }
 
@@ -180,7 +184,7 @@ class DataPesertaController extends Controller
 
         // 62xxx yang sudah benar tidak diubah
         if (! str_starts_with($nomor, '62')) {
-            $nomor = '62' . $nomor;
+            $nomor = '62'.$nomor;
         }
 
         return $nomor;
@@ -195,8 +199,8 @@ class DataPesertaController extends Controller
         $selesai = $peserta->tanggal_selesai_pkl?->isoFormat('DD MMMM Y');
 
         $pesan = "Halo, {$peserta->nama}!\n\n"
-            . "Jadwal PKL (Praktik Kerja Lapangan) Anda di *Elmuna* telah ditentukan:\n\n"
-            . "• Tanggal Mulai: *{$mulai}*\n";
+            ."Jadwal PKL (Praktik Kerja Lapangan) Anda di *Elmuna* telah ditentukan:\n\n"
+            ."• Tanggal Mulai: *{$mulai}*\n";
 
         // Tanggal selesai opsional — kadang ada perpanjangan PKL
         if ($selesai) {
@@ -204,7 +208,7 @@ class DataPesertaController extends Controller
         }
 
         $pesan .= "\nMohon hadir tepat waktu dan siapkan perlengkapan yang diperlukan.\n\n"
-            . "Terima kasih telah memilih Elmuna. Sampai jumpa! 🙌";
+            .'Terima kasih telah memilih Elmuna Kebumen. Sampai jumpa! 🙌';
 
         return $pesan;
     }
@@ -213,14 +217,16 @@ class DataPesertaController extends Controller
      * Hapus peserta (soft delete).
      */
     public function destroy($id)
-    {        $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id);
+    {
+        $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id);
         $nama = $peserta->nama;
 
         $peserta->delete();
 
+        sweetalert()->success('Peserta "'.$nama.'" berhasil dihapus.');
+
         return redirect()
-            ->route('data-peserta.index')
-            ->with('sukses', 'Peserta "' . $nama . '" berhasil dihapus.');
+            ->route('data-peserta.index');
     }
 
     /**
@@ -231,9 +237,10 @@ class DataPesertaController extends Controller
         $peserta = PesertaPkl::onlyTrashed()->findOrFail($id);
         $peserta->restore();
 
+        sweetalert()->success('Peserta "'.$peserta->nama.'" berhasil dikembalikan.');
+
         return redirect()
-            ->route('data-peserta.terhapus')
-            ->with('sukses', 'Peserta "' . $peserta->nama . '" berhasil dikembalikan.');
+            ->route('data-peserta.terhapus');
     }
 
     /**
@@ -252,9 +259,10 @@ class DataPesertaController extends Controller
 
         $peserta->forceDelete();
 
+        sweetalert()->success('Peserta "'.$nama.'" dihapus permanen.');
+
         return redirect()
-            ->route('data-peserta.terhapus')
-            ->with('sukses', 'Peserta "' . $nama . '" dihapus permanen.');
+            ->route('data-peserta.terhapus');
     }
 
     /**
@@ -265,7 +273,7 @@ class DataPesertaController extends Controller
     {
         $data = $this->queryPeserta($request)->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Data Peserta PKL');
 
@@ -280,7 +288,7 @@ class DataPesertaController extends Controller
 
         $kolom = 'A';
         foreach ($header as $judul) {
-            $sheet->setCellValue($kolom . '1', $judul);
+            $sheet->setCellValue($kolom.'1', $judul);
             $kolom++;
         }
 
@@ -294,27 +302,27 @@ class DataPesertaController extends Controller
         // Isi data
         $baris = 2;
         foreach ($data as $i => $p) {
-            $sheet->setCellValue('A' . $baris, $i + 1);
-            $sheet->setCellValue('B' . $baris, $p->nik);
-            $sheet->setCellValue('C' . $baris, $p->nis);
-            $sheet->setCellValue('D' . $baris, $p->nama);
-            $sheet->setCellValue('E' . $baris, $p->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan');
-            $sheet->setCellValue('F' . $baris, $p->tempat_lahir);
-            $sheet->setCellValue('G' . $baris, $p->tanggal_lahir?->format('d-m-Y'));
-            $sheet->setCellValue('H' . $baris, $p->agama);
-            $sheet->setCellValue('I' . $baris, $p->alamat);
-            $sheet->setCellValue('J' . $baris, $p->kecamatan);
-            $sheet->setCellValue('K' . $baris, $p->kabupaten);
-            $sheet->setCellValue('L' . $baris, $p->kode_pos);
-            $sheet->setCellValue('M' . $baris, $p->telepon);
-            $sheet->setCellValue('N' . $baris, $p->email);
-            $sheet->setCellValue('O' . $baris, $p->nama_ayah);
-            $sheet->setCellValue('P' . $baris, $p->nama_ibu);
-            $sheet->setCellValue('Q' . $baris, $p->asal_sekolah);
-            $sheet->setCellValue('R' . $baris, $p->jurusan);
-            $sheet->setCellValue('S' . $baris, $p->tanggal_mulai_pkl?->format('d-m-Y'));
-            $sheet->setCellValue('T' . $baris, $p->tanggal_selesai_pkl?->format('d-m-Y'));
-            $sheet->setCellValue('U' . $baris, str_replace('_', ' ', $p->status_pkl));
+            $sheet->setCellValue('A'.$baris, $i + 1);
+            $sheet->setCellValue('B'.$baris, $p->nik);
+            $sheet->setCellValue('C'.$baris, $p->nis);
+            $sheet->setCellValue('D'.$baris, $p->nama);
+            $sheet->setCellValue('E'.$baris, $p->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan');
+            $sheet->setCellValue('F'.$baris, $p->tempat_lahir);
+            $sheet->setCellValue('G'.$baris, $p->tanggal_lahir?->format('d-m-Y'));
+            $sheet->setCellValue('H'.$baris, $p->agama);
+            $sheet->setCellValue('I'.$baris, $p->alamat);
+            $sheet->setCellValue('J'.$baris, $p->kecamatan);
+            $sheet->setCellValue('K'.$baris, $p->kabupaten);
+            $sheet->setCellValue('L'.$baris, $p->kode_pos);
+            $sheet->setCellValue('M'.$baris, $p->telepon);
+            $sheet->setCellValue('N'.$baris, $p->email);
+            $sheet->setCellValue('O'.$baris, $p->nama_ayah);
+            $sheet->setCellValue('P'.$baris, $p->nama_ibu);
+            $sheet->setCellValue('Q'.$baris, $p->asal_sekolah);
+            $sheet->setCellValue('R'.$baris, $p->jurusan);
+            $sheet->setCellValue('S'.$baris, $p->tanggal_mulai_pkl?->format('d-m-Y'));
+            $sheet->setCellValue('T'.$baris, $p->tanggal_selesai_pkl?->format('d-m-Y'));
+            $sheet->setCellValue('U'.$baris, str_replace('_', ' ', $p->status_pkl));
             $baris++;
         }
 
@@ -324,7 +332,7 @@ class DataPesertaController extends Controller
         }
 
         // Nama file
-        $namaFile = 'data-peserta-pkl-' . date('Ymd-His') . '.xlsx';
+        $namaFile = 'data-peserta-pkl-'.date('Ymd-His').'.xlsx';
 
         // Stream download
         $writer = new Xlsx($spreadsheet);
@@ -349,9 +357,9 @@ class DataPesertaController extends Controller
         if ($request->filled('q')) {
             $cari = $request->query('q');
             $query->where(function ($sub) use ($cari) {
-                $sub->where('nama', 'like', '%' . $cari . '%')
-                    ->orWhere('nis', 'like', '%' . $cari . '%')
-                    ->orWhere('asal_sekolah', 'like', '%' . $cari . '%');
+                $sub->where('nama', 'like', '%'.$cari.'%')
+                    ->orWhere('nis', 'like', '%'.$cari.'%')
+                    ->orWhere('asal_sekolah', 'like', '%'.$cari.'%');
             });
         }
 

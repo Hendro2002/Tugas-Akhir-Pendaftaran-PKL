@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,8 +29,8 @@
             border-radius: 16px;
             /* Efek 3D: shadow berlapis */
             box-shadow: 0 1px 2px rgba(18, 59, 99, .06),
-                        0 8px 24px rgba(18, 59, 99, .12),
-                        0 20px 48px rgba(18, 59, 99, .08);
+                0 8px 24px rgba(18, 59, 99, .12),
+                0 20px 48px rgba(18, 59, 99, .08);
             overflow: hidden;
         }
 
@@ -91,14 +92,24 @@
             transform: translateY(-1px);
             box-shadow: 0 6px 18px rgba(244, 123, 32, .45);
         }
+
+        .login-header a {
+            display: inline-block;
+        }
+
+        .login-header img {
+            height: 64px;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="login-card">
         <div class="login-header">
-            <h1>SIM PKL Elmuna</h1>
-            <p>Login Admin</p>
+            <a href="{{ url('/') }}"><img src="{{ asset('img/elmuna2.webp') }}" alt="Logo Elmuna"></a>
+            <h4>Login Admin</h4>
         </div>
 
         <div class="login-body">
@@ -114,30 +125,22 @@
 
                 <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email"
-                           class="form-control @error('email') is-invalid @enderror"
-                           id="email"
-                           name="email"
-                           value="{{ old('email') }}"
-                           placeholder="admin@admin.com"
-                           required
-                           autofocus>
+                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
+                        name="email" value="{{ old('email') }}" placeholder="admin@admin.com" required autofocus>
                 </div>
 
                 <div class="mb-4">
                     <label for="password" class="form-label">Password</label>
-                    <input type="password"
-                           class="form-control @error('password') is-invalid @enderror"
-                           id="password"
-                           name="password"
-                           placeholder="••••••••"
-                           required>
+                    <input type="password" class="form-control @error('password') is-invalid @enderror" id="password"
+                        name="password" placeholder="••••••••" required>
                 </div>
 
                 <button type="submit" class="btn-login">Login</button>
             </form>
+
         </div>
     </div>
 
 </body>
+
 </html>

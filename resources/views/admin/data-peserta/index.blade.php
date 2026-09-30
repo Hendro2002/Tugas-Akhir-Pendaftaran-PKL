@@ -13,13 +13,6 @@
         </a>
     </div>
 
-    @if (session('sukses'))
-        <div class="alert alert-success">{{ session('sukses') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
     {{-- Filter bar --}}
     <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
         <div class="card-body p-3">
@@ -61,7 +54,10 @@
     </div>
 
     {{-- Export --}}
-    <div class="d-flex justify-content-end mb-2">
+    <div class="d-flex justify-content-between mb-2">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+            &#9776; Tampilkan Semua Data
+        </button>
         <a href="{{ route('data-peserta.export', request()->query()) }}" class="btn btn-sm btn-success">
             Export Excel
         </a>
@@ -81,6 +77,21 @@
                         <th>Mulai PKL</th>
                         <th>Selesai PKL</th>
                         <th>Status PKL</th>
+                        <th class="col-extra d-none">NIK</th>
+                        <th class="col-extra d-none">Jenis Kelamin</th>
+                        <th class="col-extra d-none">Tempat Lahir</th>
+                        <th class="col-extra d-none">Tanggal Lahir</th>
+                        <th class="col-extra d-none">Agama</th>
+                        <th class="col-extra d-none">Alamat</th>
+                        <th class="col-extra d-none">Kecamatan</th>
+                        <th class="col-extra d-none">Kabupaten</th>
+                        <th class="col-extra d-none">Kode Pos</th>
+                        <th class="col-extra d-none">Telepon</th>
+                        <th class="col-extra d-none">Email</th>
+                        <th class="col-extra d-none">Nama Ayah</th>
+                        <th class="col-extra d-none">Nama Ibu</th>
+                        <th class="col-extra d-none">Jurusan</th>
+                        <th class="col-extra d-none">Status Pendaftaran</th>
                         <th style="width:260px;">Aksi</th>
                     </tr>
                 </thead>
@@ -106,6 +117,22 @@
                                     <span class="badge text-bg-success">Selesai</span>
                                 @endif
                             </td>
+                            <td class="col-extra d-none">{{ $p->nik }}</td>
+                            <td class="col-extra d-none">{{ $p->jenis_kelamin }}</td>
+                            <td class="col-extra d-none">{{ $p->tempat_lahir }}</td>
+                            <td class="col-extra d-none">{{ $p->tanggal_lahir?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $p->agama }}</td>
+                            <td class="col-extra d-none">{{ $p->alamat }}</td>
+                            <td class="col-extra d-none">{{ $p->kecamatan }}</td>
+                            <td class="col-extra d-none">{{ $p->kabupaten }}</td>
+                            <td class="col-extra d-none">{{ $p->kode_pos }}</td>
+                            <td class="col-extra d-none">{{ $p->telepon }}</td>
+                            <td class="col-extra d-none">{{ $p->email }}</td>
+                            <td class="col-extra d-none">{{ $p->nama_ayah }}</td>
+                            <td class="col-extra d-none">{{ $p->nama_ibu }}</td>
+                            <td class="col-extra d-none">{{ $p->jurusan }}</td>
+                            <td class="col-extra d-none">
+                                {{ ucfirst(str_replace('_', ' ', (string) $p->status_pendaftaran)) }}</td>
                             <td>
                                 <a href="{{ route('data-peserta.edit', $p->id_peserta_pkl) }}"
                                     class="btn btn-sm btn-outline-secondary">Edit</a>
@@ -117,7 +144,8 @@
                                 </a>
 
                                 {{-- Tombol Kirim Jadwal: kirim notifikasi jadwal PKL manual (Sprint 7) --}}
-                                <form method="POST" action="{{ route('data-peserta.kirim-jadwal', $p->id_peserta_pkl) }}"
+                                <form method="POST"
+                                    action="{{ route('data-peserta.kirim-jadwal', $p->id_peserta_pkl) }}"
                                     class="d-inline"
                                     onsubmit="return confirm('Kirim jadwal PKL &quot;{{ $p->nama }}&quot; via Email &amp; WhatsApp?');">
                                     @csrf
@@ -170,11 +198,12 @@
             </div>
         </div>
     </div>
+
 @endsection
 
 @push('scripts')
     <script>
-        // Isi modal hapus sesuai tombol yang diklik
+        // Modal hapus
         var modalHapus = document.getElementById('modalHapus');
         modalHapus.addEventListener('show.bs.modal', function(event) {
             var tombol = event.relatedTarget;
@@ -184,10 +213,14 @@
             document.getElementById('formHapus').setAttribute('action', tombol.getAttribute('data-action'));
         });
 
-        // Aktifkan tooltip bootstrap
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        tooltipTriggerList.map(function(el) {
-            return new bootstrap.Tooltip(el);
+        // Tombol toggle: tampilkan semua / sebagian kolom
+        var expanded = false;
+        document.getElementById('btnExpandAll').addEventListener('click', function() {
+            expanded = !expanded;
+            document.querySelectorAll('.col-extra').forEach(function(el) {
+                el.classList.toggle('d-none', !expanded);
+            });
+            this.innerHTML = expanded ? '&#9776; Tampilkan Sebagian Data' : '&#9776; Tampilkan Semua Data';
         });
     </script>
 @endpush

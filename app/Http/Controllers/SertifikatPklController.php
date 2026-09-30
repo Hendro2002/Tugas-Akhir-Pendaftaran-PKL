@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class SertifikatPklController extends Controller
 {
@@ -37,6 +37,16 @@ class SertifikatPklController extends Controller
     {
         $peserta = PesertaPkl::where('status_pendaftaran', 'diterima')->findOrFail($id_peserta);
 
+        // Tanggal PKL opsional saat edit peserta, tapi sertifikat tetap
+        // membutuhkan keduanya. Dicek di sini (bukan di form) supaya pesan
+        // muncul sebagai flash di halaman Data Peserta, bukan error per field.
+        if (! $peserta->tanggal_mulai_pkl || ! $peserta->tanggal_selesai_pkl) {
+            sweetalert()->warning('Mohon isi tanggal mulai dan selesai PKL peserta "'.$peserta->nama.'" terlebih dahulu.');
+
+            return redirect()
+                ->route('data-peserta.index');
+        }
+
         return view('admin.sertifikat.create', compact('peserta'));
     }
 
@@ -53,9 +63,10 @@ class SertifikatPklController extends Controller
 
         SertifikatPkl::create($data);
 
+        sweetalert()->success('Sertifikat untuk "'.$data['nama'].'" berhasil dibuat.');
+
         return redirect()
-            ->route('sertifikat.index')
-            ->with('sukses', 'Sertifikat untuk "' . $data['nama'] . '" berhasil dibuat.');
+            ->route('sertifikat.index');
     }
 
     /**
@@ -87,9 +98,10 @@ class SertifikatPklController extends Controller
 
         $sertifikat->update($request->validated());
 
+        sweetalert()->success('Sertifikat "'.$sertifikat->nama.'" berhasil diperbarui.');
+
         return redirect()
-            ->route('sertifikat.index')
-            ->with('sukses', 'Sertifikat "' . $sertifikat->nama . '" berhasil diperbarui.');
+            ->route('sertifikat.index');
     }
 
     /**
@@ -103,9 +115,10 @@ class SertifikatPklController extends Controller
 
         $sertifikat->delete();
 
+        sweetalert()->success('Sertifikat "'.$nama.'" berhasil dihapus permanen.');
+
         return redirect()
-            ->route('sertifikat.index')
-            ->with('sukses', 'Sertifikat "' . $nama . '" berhasil dihapus permanen.');
+            ->route('sertifikat.index');
     }
 
     /**
@@ -149,7 +162,7 @@ class SertifikatPklController extends Controller
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
 
-        $linkDownload = url('/sertifikat/' . $sertifikat->token);
+        $linkDownload = url('/sertifikat/'.$sertifikat->token);
 
         $this->kirimEmail($sertifikat, $linkDownload);
         $this->kirimWhatsapp($sertifikat, $linkDownload);
@@ -159,9 +172,10 @@ class SertifikatPklController extends Controller
             'status_kirim' => 'terkirim',
         ]);
 
+        sweetalert()->success('Sertifikat "'.$sertifikat->nama.'" berhasil dikirim via Email & WhatsApp.');
+
         return redirect()
-            ->route('sertifikat.index')
-            ->with('sukses', 'Sertifikat "' . $sertifikat->nama . '" berhasil dikirim via Email & WhatsApp.');
+            ->route('sertifikat.index');
     }
 
     /**
@@ -222,11 +236,11 @@ class SertifikatPklController extends Controller
         }
 
         $pesan = "Assalamu'alaikum, *{$sertifikat->nama}* 🎉\n\n"
-            . "Selamat, Anda telah menyelesaikan Praktik Kerja Lapangan (PKL) di *LKP ELMUNA*.\n"
-            . "Sertifikat Anda sudah diterbitkan.\n\n"
-            . "Silakan unduh/lihat sertifikat Anda melalui link berikut:\n"
-            . "{$linkDownload}\n\n"
-            . "Terima kasih. Sukses selalu! 🙏";
+            ."Selamat, Anda telah menyelesaikan Praktik Kerja Lapangan (PKL) di *LKP ELMUNA*.\n"
+            ."Sertifikat Anda sudah diterbitkan.\n\n"
+            ."Silakan unduh/lihat sertifikat Anda melalui link berikut:\n"
+            ."{$linkDownload}\n\n"
+            .'Terima kasih. Sukses selalu! 🙏';
 
         try {
             Http::withHeaders(['Authorization' => config('services.fonnte.token')])
@@ -253,16 +267,16 @@ class SertifikatPklController extends Controller
      */
     private function normalisasiNomorWa(?string $telepon): ?string
     {
-        if (!$telepon) {
+        if (! $telepon) {
             return null;
         }
 
         $nomor = preg_replace('/\D/', '', $telepon);
 
         if (str_starts_with($nomor, '0')) {
-            $nomor = '62' . substr($nomor, 1);
+            $nomor = '62'.substr($nomor, 1);
         } elseif (str_starts_with($nomor, '8')) {
-            $nomor = '62' . $nomor;
+            $nomor = '62'.$nomor;
         }
 
         return $nomor;
@@ -275,7 +289,7 @@ class SertifikatPklController extends Controller
     {
         $data = $this->querySertifikat($request)->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Data Sertifikat PKL');
 
@@ -287,7 +301,7 @@ class SertifikatPklController extends Controller
 
         $kolom = 'A';
         foreach ($header as $judul) {
-            $sheet->setCellValue($kolom . '1', $judul);
+            $sheet->setCellValue($kolom.'1', $judul);
             $kolom++;
         }
 
@@ -299,17 +313,17 @@ class SertifikatPklController extends Controller
 
         $baris = 2;
         foreach ($data as $i => $s) {
-            $sheet->setCellValue('A' . $baris, $i + 1);
-            $sheet->setCellValue('B' . $baris, $s->nomor_sertifikat);
-            $sheet->setCellValue('C' . $baris, $s->nama);
-            $sheet->setCellValue('D' . $baris, $s->nis);
-            $sheet->setCellValue('E' . $baris, $s->asal_sekolah);
-            $sheet->setCellValue('F' . $baris, $s->tanggal_lahir?->format('d-m-Y'));
-            $sheet->setCellValue('G' . $baris, $s->tanggal_mulai_pkl?->format('d-m-Y'));
-            $sheet->setCellValue('H' . $baris, $s->tanggal_selesai_pkl?->format('d-m-Y'));
-            $sheet->setCellValue('I' . $baris, $s->tanggal_terbit?->format('d-m-Y'));
-            $sheet->setCellValue('J' . $baris, $s->tanggal_kirim?->format('d-m-Y') ?? '—');
-            $sheet->setCellValue('K' . $baris, str_replace('_', ' ', $s->status_kirim));
+            $sheet->setCellValue('A'.$baris, $i + 1);
+            $sheet->setCellValue('B'.$baris, $s->nomor_sertifikat);
+            $sheet->setCellValue('C'.$baris, $s->nama);
+            $sheet->setCellValue('D'.$baris, $s->nis);
+            $sheet->setCellValue('E'.$baris, $s->asal_sekolah);
+            $sheet->setCellValue('F'.$baris, $s->tanggal_lahir?->format('d-m-Y'));
+            $sheet->setCellValue('G'.$baris, $s->tanggal_mulai_pkl?->format('d-m-Y'));
+            $sheet->setCellValue('H'.$baris, $s->tanggal_selesai_pkl?->format('d-m-Y'));
+            $sheet->setCellValue('I'.$baris, $s->tanggal_terbit?->format('d-m-Y'));
+            $sheet->setCellValue('J'.$baris, $s->tanggal_kirim?->format('d-m-Y') ?? '—');
+            $sheet->setCellValue('K'.$baris, str_replace('_', ' ', $s->status_kirim));
             $baris++;
         }
 
@@ -317,7 +331,7 @@ class SertifikatPklController extends Controller
             $sheet->getColumnDimension($k)->setAutoSize(true);
         }
 
-        $namaFile = 'data-sertifikat-pkl-' . date('Ymd-His') . '.xlsx';
+        $namaFile = 'data-sertifikat-pkl-'.date('Ymd-His').'.xlsx';
 
         $writer = new Xlsx($spreadsheet);
 
@@ -340,10 +354,10 @@ class SertifikatPklController extends Controller
         if ($request->filled('q')) {
             $cari = $request->query('q');
             $query->where(function ($sub) use ($cari) {
-                $sub->where('nomor_sertifikat', 'like', '%' . $cari . '%')
-                    ->orWhere('nama', 'like', '%' . $cari . '%')
-                    ->orWhere('nis', 'like', '%' . $cari . '%')
-                    ->orWhere('asal_sekolah', 'like', '%' . $cari . '%');
+                $sub->where('nomor_sertifikat', 'like', '%'.$cari.'%')
+                    ->orWhere('nama', 'like', '%'.$cari.'%')
+                    ->orWhere('nis', 'like', '%'.$cari.'%')
+                    ->orWhere('asal_sekolah', 'like', '%'.$cari.'%');
             });
         }
 

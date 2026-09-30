@@ -12,13 +12,6 @@
             class="btn btn-outline-secondary">Kembali</a>
     </div>
 
-    @if (session('sukses'))
-        <div class="alert alert-success">{{ session('sukses') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
     <div class="row g-4">
         {{-- Foto + status --}}
         <div class="col-lg-3">

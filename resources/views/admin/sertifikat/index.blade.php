@@ -10,13 +10,6 @@
         </p>
     </div>
 
-    @if (session('sukses'))
-        <div class="alert alert-success">{{ session('sukses') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
     {{-- Filter bar --}}
     <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
         <div class="card-body p-3">
@@ -56,7 +49,10 @@
     </div>
 
     {{-- Export --}}
-    <div class="d-flex justify-content-end mb-2">
+    <div class="d-flex justify-content-between mb-2">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+            &#9776; Tampilkan Semua Data
+        </button>
         <a href="{{ route('sertifikat.export', request()->query()) }}" class="btn btn-sm btn-success">
             Export Excel
         </a>
@@ -75,6 +71,24 @@
                         <th>Asal Sekolah</th>
                         <th>Tanggal Terbit</th>
                         <th>Status Kirim</th>
+                        <th class="col-extra d-none">Tempat Lahir</th>
+                        <th class="col-extra d-none">Tanggal Lahir</th>
+                        <th class="col-extra d-none">Email</th>
+                        <th class="col-extra d-none">Telepon</th>
+                        <th class="col-extra d-none">Tanggal Mulai PKL</th>
+                        <th class="col-extra d-none">Tanggal Selesai PKL</th>
+                        <th class="col-extra d-none">Mata Pelajaran 1</th>
+                        <th class="col-extra d-none">Hasil 1</th>
+                        <th class="col-extra d-none">Mata Pelajaran 2</th>
+                        <th class="col-extra d-none">Hasil 2</th>
+                        <th class="col-extra d-none">Mata Pelajaran 3</th>
+                        <th class="col-extra d-none">Hasil 3</th>
+                        <th class="col-extra d-none">Mata Pelajaran 4</th>
+                        <th class="col-extra d-none">Hasil 4</th>
+                        <th class="col-extra d-none">Mata Pelajaran 5</th>
+                        <th class="col-extra d-none">Hasil 5</th>
+                        <th class="col-extra d-none">Tanggal Kirim</th>
+                        <th class="col-extra d-none">Token</th>
                         <th style="width:420px;">Aksi</th>
                     </tr>
                 </thead>
@@ -96,6 +110,24 @@
                                     <span class="badge text-bg-danger">Gagal</span>
                                 @endif
                             </td>
+                            <td class="col-extra d-none">{{ $s->tempat_lahir }}</td>
+                            <td class="col-extra d-none">{{ $s->tanggal_lahir?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $s->email }}</td>
+                            <td class="col-extra d-none">{{ $s->telepon }}</td>
+                            <td class="col-extra d-none">{{ $s->tanggal_mulai_pkl?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $s->tanggal_selesai_pkl?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $s->mata_pelajaran1 }}</td>
+                            <td class="col-extra d-none">{{ $s->hasil1 }}</td>
+                            <td class="col-extra d-none">{{ $s->mata_pelajaran2 }}</td>
+                            <td class="col-extra d-none">{{ $s->hasil2 }}</td>
+                            <td class="col-extra d-none">{{ $s->mata_pelajaran3 }}</td>
+                            <td class="col-extra d-none">{{ $s->hasil3 }}</td>
+                            <td class="col-extra d-none">{{ $s->mata_pelajaran4 }}</td>
+                            <td class="col-extra d-none">{{ $s->hasil4 }}</td>
+                            <td class="col-extra d-none">{{ $s->mata_pelajaran5 }}</td>
+                            <td class="col-extra d-none">{{ $s->hasil5 }}</td>
+                            <td class="col-extra d-none">{{ $s->tanggal_kirim?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="col-extra d-none">{{ $s->token }}</td>
                             <td>
                                 <a href="{{ route('sertifikat.show', $s->id) }}"
                                     class="btn btn-sm btn-outline-secondary">Lihat</a>
@@ -176,4 +208,20 @@
             });
         });
     </script>
+
+    {{-- Panel samping: detail sertifikat --}}
 @endsection
+
+@push('scripts')
+    <script>
+        // Tombol toggle: tampilkan semua / sebagian kolom
+        var expanded = false;
+        document.getElementById('btnExpandAll').addEventListener('click', function() {
+            expanded = !expanded;
+            document.querySelectorAll('.col-extra').forEach(function(el) {
+                el.classList.toggle('d-none', !expanded);
+            });
+            this.innerHTML = expanded ? '&#9776; Tampilkan Sebagian Data' : '&#9776; Tampilkan Semua Data';
+        });
+    </script>
+@endpush
