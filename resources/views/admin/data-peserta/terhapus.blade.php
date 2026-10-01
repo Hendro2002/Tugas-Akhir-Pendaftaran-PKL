@@ -5,24 +5,24 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-0" style="color:#123B63;">Data Peserta Terhapus</h3>
-            <p class="text-muted mb-0" style="font-size:.875rem;">Arsip peserta yang sudah dihapus (soft delete).</p>
+            <h3 class="page-title">Data Peserta Terhapus</h3>
+            <p class="page-sub">Arsip peserta yang sudah dihapus (soft delete).</p>
         </div>
-        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-navy btn-sm">
             &larr; Kembali
         </a>
     </div>
 
     <div class="mb-2">
-        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+        <button type="button" class="btn btn-sm btn-outline-navy" id="btnExpandAll">
             &#9776; Tampilkan Semua Data
         </button>
     </div>
 
-    <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+    <div class="card card-soft">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead style="background:#F7F9FC;">
+                <thead>
                     <tr>
                         <th style="width:50px;">No</th>
                         <th>Nama</th>
@@ -51,11 +51,12 @@
                 <tbody>
                     @forelse ($peserta as $i => $p)
                         <tr>
-                            <td>{{ $peserta->firstItem() + $i }}</td>
-                            <td class="fw-semibold">{{ $p->nama }}</td>
-                            <td>{{ $p->nis }}</td>
-                            <td>{{ $p->asal_sekolah }}</td>
-                            <td>{{ $p->deleted_at?->format('d-m-Y H:i') }}</td>
+                            <td class="nowrap">{{ $peserta->firstItem() + $i }}</td>
+                            <td class="fw-semibold"><span class="clip"
+                                    title="{{ $p->nama }}">{{ $p->nama }}</span></td>
+                            <td class="nowrap">{{ $p->nis }}</td>
+                            <td><span class="clip" title="{{ $p->asal_sekolah }}">{{ $p->asal_sekolah }}</span></td>
+                            <td class="nowrap">{{ $p->deleted_at?->format('d-m-Y H:i') }}</td>
                             <td class="col-extra d-none">{{ $p->nik }}</td>
                             <td class="col-extra d-none">{{ $p->jenis_kelamin }}</td>
                             <td class="col-extra d-none">{{ $p->tempat_lahir }}</td>
@@ -73,8 +74,8 @@
                             <td class="col-extra d-none">
                                 {{ ucfirst(str_replace('_', ' ', (string) $p->status_pendaftaran)) }}</td>
                             <td class="col-extra d-none">{{ ucfirst(str_replace('_', ' ', (string) $p->status_pkl)) }}</td>
-                            <td>
-                                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                            <td class="aksi">
+                                <button type="button" class="btn btn-sm btn-soft-success" data-bs-toggle="modal"
                                     data-bs-target="#modalRestore"
                                     data-action="{{ route('data-peserta.restore', $p->id_peserta_pkl) }}"
                                     data-nama="{{ $p->nama }}">
@@ -109,7 +110,7 @@
     <div class="modal fade" id="modalRestore" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border:none; border-radius:14px;">
-                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+                <div class="modal-header modal-header-brand">
                     <h5 class="modal-title">Restore Peserta</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -131,7 +132,7 @@
     <div class="modal fade" id="modalHapusPermanen" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border:none; border-radius:14px;">
-                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+                <div class="modal-header modal-header-brand">
                     <h5 class="modal-title">Hapus Permanen</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

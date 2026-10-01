@@ -5,12 +5,12 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-0" style="color:#123B63;">Buat Sertifikat</h3>
-            <p class="text-muted mb-0" style="font-size:.875rem;">
+            <h3 class="page-title">Buat Sertifikat</h3>
+            <p class="page-sub">
                 Data peserta terisi otomatis. Lengkapi nomor sertifikat, mata pelajaran, dan nilai.
             </p>
         </div>
-        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-navy btn-sm">
             &larr; Kembali
         </a>
     </div>
@@ -29,7 +29,7 @@
         @csrf
 
         {{-- Data auto-fill dari peserta (readonly) --}}
-        <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+        <div class="card card-soft mb-3">
             <div class="card-header bg-white border-0" style="border-radius:14px 14px 0 0;">
                 <strong style="color:#123B63;">Data Peserta</strong>
                 <span class="text-muted" style="font-size:.8rem;">(otomatis dari data peserta)</span>
@@ -37,49 +37,49 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Nama</label>
+                        <label class="form-label form-label-brand">Nama</label>
                         <input type="text" name="nama" value="{{ old('nama', $peserta->nama) }}" class="form-control"
                             readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Tempat Lahir</label>
+                        <label class="form-label form-label-brand">Tempat Lahir</label>
                         <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $peserta->tempat_lahir) }}"
                             class="form-control" readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Tanggal Lahir</label>
+                        <label class="form-label form-label-brand">Tanggal Lahir</label>
                         <input type="date" name="tanggal_lahir"
                             value="{{ old('tanggal_lahir', $peserta->tanggal_lahir?->format('Y-m-d')) }}"
                             class="form-control" readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">NIS</label>
+                        <label class="form-label form-label-brand">NIS</label>
                         <input type="text" name="nis" value="{{ old('nis', $peserta->nis) }}" class="form-control"
                             readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Asal Sekolah</label>
+                        <label class="form-label form-label-brand">Asal Sekolah</label>
                         <input type="text" name="asal_sekolah" value="{{ old('asal_sekolah', $peserta->asal_sekolah) }}"
                             class="form-control" readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Email</label>
+                        <label class="form-label form-label-brand">Email</label>
                         <input type="email" name="email" value="{{ old('email', $peserta->email) }}"
                             class="form-control" readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">No. Telepon</label>
+                        <label class="form-label form-label-brand">No. Telepon</label>
                         <input type="text" name="telepon" value="{{ old('telepon', $peserta->telepon) }}"
                             class="form-control" readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Tanggal Mulai PKL</label>
+                        <label class="form-label form-label-brand">Tanggal Mulai PKL</label>
                         <input type="date" name="tanggal_mulai_pkl"
                             value="{{ old('tanggal_mulai_pkl', $peserta->tanggal_mulai_pkl?->format('Y-m-d')) }}"
                             class="form-control" readonly>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">Tanggal Selesai PKL</label>
+                        <label class="form-label form-label-brand">Tanggal Selesai PKL</label>
                         <input type="date" name="tanggal_selesai_pkl"
                             value="{{ old('tanggal_selesai_pkl', $peserta->tanggal_selesai_pkl?->format('Y-m-d')) }}"
                             class="form-control" readonly>
@@ -89,7 +89,7 @@
         </div>
 
         {{-- Data manual --}}
-        <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+        <div class="card card-soft mb-3">
             <div class="card-header bg-white border-0">
                 <strong style="color:#123B63;">Data Sertifikat</strong>
                 <span class="text-muted" style="font-size:.8rem;">(diisi admin)</span>
@@ -97,7 +97,7 @@
             <div class="card-body">
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">
+                        <label class="form-label form-label-brand">
                             Nomor Sertifikat <span style="color:#F47B20;">*</span>
                         </label>
                         <input type="text" name="nomor_sertifikat" value="{{ old('nomor_sertifikat') }}"
@@ -108,7 +108,7 @@
                         @enderror
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label" style="font-size:.8rem; color:#123B63;">
+                        <label class="form-label form-label-brand">
                             Tanggal Terbit <span style="color:#F47B20;">*</span>
                         </label>
                         <input type="date" name="tanggal_terbit" value="{{ old('tanggal_terbit', date('Y-m-d')) }}"
@@ -125,7 +125,7 @@
                 </span>
                 <div class="table-responsive mt-2">
                     <table class="table table-bordered align-middle">
-                        <thead style="background:#F7F9FC;">
+                        <thead>
                             <tr>
                                 <th style="width:50px;">No</th>
                                 <th>Mata Pelajaran</th>

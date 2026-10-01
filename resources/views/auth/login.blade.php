@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - SIM PKL Elmuna</title>
+    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/webp">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         /* Tema warna 70-20-10: putih dominan, navy sekunder, oranye aksen */

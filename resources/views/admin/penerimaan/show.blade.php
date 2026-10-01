@@ -5,17 +5,17 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-0" style="color:#123B63;">Detail Pendaftar</h3>
-            <p class="text-muted mb-0" style="font-size:.875rem;">Data lengkap pendaftar PKL.</p>
+            <h3 class="page-title">Detail Pendaftar</h3>
+            <p class="page-sub">Data lengkap pendaftar PKL.</p>
         </div>
         <a href="{{ route('penerimaan.index', ['tab' => $peserta->status_pendaftaran === 'ditolak' ? 'ditolak' : 'menunggu']) }}"
-            class="btn btn-outline-secondary">Kembali</a>
+            class="btn btn-outline-navy">Kembali</a>
     </div>
 
     <div class="row g-4">
         {{-- Foto + status --}}
         <div class="col-lg-3">
-            <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft">
                 <div class="card-body text-center">
                     <img src="{{ route('admin.foto', $peserta->id_peserta_pkl) }}" alt="Foto {{ $peserta->nama }}"
                         class="img-fluid mb-3" style="border-radius:12px; max-height:220px; object-fit:cover;">
@@ -32,7 +32,7 @@
 
             @if ($peserta->status_pendaftaran === 'pending')
                 <div class="d-grid gap-2 mt-3">
-                    <button type="button" class="btn text-white" style="background:#F47B20;" data-bs-toggle="modal"
+                    <button type="button" class="btn btn-orange" data-bs-toggle="modal"
                         data-bs-target="#modalKonfirmasi"
                         data-action="{{ route('penerimaan.terima', $peserta->id_peserta_pkl) }}" data-label="ACC"
                         data-nama="{{ $peserta->nama }}" data-warna="success">
@@ -49,7 +49,7 @@
 
         {{-- Data lengkap --}}
         <div class="col-lg-9">
-            <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft mb-3">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3" style="color:#123B63;">Data Diri</h5>
                     <div class="row">
@@ -117,7 +117,7 @@
                 </div>
             </div>
 
-            <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft mb-3">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3" style="color:#123B63;">Data Orang Tua</h5>
                     <table class="table table-sm table-borderless mb-0">
@@ -133,7 +133,7 @@
                 </div>
             </div>
 
-            <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft mb-3">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3" style="color:#123B63;">Data Sekolah</h5>
                     <table class="table table-sm table-borderless mb-0">
@@ -149,7 +149,7 @@
                 </div>
             </div>
 
-            <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3" style="color:#123B63;">Data PKL</h5>
                     <table class="table table-sm table-borderless mb-0">
@@ -179,7 +179,7 @@
     <div class="modal fade" id="modalKonfirmasi" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border:none; border-radius:14px;">
-                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+                <div class="modal-header modal-header-brand">
                     <h5 class="modal-title" id="modalJudul">Konfirmasi</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

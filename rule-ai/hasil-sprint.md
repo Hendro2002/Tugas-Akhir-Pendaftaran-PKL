@@ -4,7 +4,7 @@ Dokumen ini merangkum hasil pengerjaan setiap sprint beserta daftar file yang
 dibuat dan diubah. Mengacu pada rencana 8 sprint pada BAB 3 (rule-ai.md).
 
 **Status terakhir diperbarui:** 30 September 2026
-**Sprint tercapai:** Sprint 1 – Sprint 9
+**Sprint tercapai:** Sprint 1 – Sprint 10
 **Catatan:** Section B (UAT) Sprint 8 masih menunggu data responden.
 
 ---
@@ -501,14 +501,186 @@ atau sebagian kolom. Panel samping (offcanvas) dibatalkan.
 Perubahan UI (warna, layout, tipografi, density tabel) — masuk sprint
 berikutnya sesuai prioritas client.
 
+---
+
+## Sprint 10 — Logo, Favicon, dan Poles Tampilan Admin
+
+**Status:** SELESAI.
+**Sumber:** permintaan client — pasang logo dan ikon aplikasi.
+
+### Hasil
+
+- **Logo resmi Elmuna** (`public/img/elmuna2.webp`, 1299×264 RGBA) dipasang di
+  navbar **Admin** (`layouts/admin.blade.php`, navbar navy) dan navbar **white**
+  di halaman publik: `landing.blade.php` dan `pendaftaran/create.blade.php`.
+  Dipakai layout flex `logo + teks` (`SIM PKL<br>Elmuna`) — logo hanya berisi
+  wordmark "Elmuna Kebumen", jadi teks di sebelahnya menyuplai nama produk "SIM PKL"
+  sekaligus menjadi label aksesibel.
+- **Rasio logo dijaga lewat `height` + `width: auto`** (bukan width tetap),
+  karena rasio aslinya 4.92:1 — rasio 4.92:1 (sangat lebar).
+- **Kontras logo diverifikasi** di kedua latar navbar (navy `#123B63` dan
+  putih) sebelum dipasang — wordmark emas + garis navy terbaca di keduanya.
+- **`public/favicon.ico` diperbaiki** — sebelumnya **0 byte (rusak)**,
+  sekarang digenerate ulang dari `public/img/icon1.webp` (225×225) dengan 4
+  resolusi: 16×16, 32×32, 48×48, 64×64 (21498 byte, "MS Windows icon
+  resource - 4 icons").
+  **Background transparan** — alpha channel dipertahankan apa adanya (tidak
+  di-flatten), sudah dikonfirmasi `icon1.webp` sumbernya memang RGBA dengan
+  alpha 0 di sudut. Semua ukuran ico hasil generate juga alpha 0 di sudut,
+  jadi tidak ada kotak putih di tab browser gelap/terang.
+- **Audit aset gambar** — semua aset di `public/img/` sudah transparan:
+  `icon1.webp`, `elmuna2.webp`, `tanda_tangan.webp`, `tanda_tangan-2.webp`,
+  dan `favicon.ico`. Hanya `qr.webp` dan `sertifikat.webp` yang RGB opaque —
+  memang benar (keduanya butuh latar putih/kertas).
+- **Favicon dipasang di semua halaman web**: layout admin, landing,
+  pendaftaran, login, 3 halaman cetak sertifikat, dan halaman publik
+  sertifikat. Format standar: `rel="icon"` → `icon1.webp` (utama, WebP
+  modern) + `rel="alternate icon" sizes="any"` → `favicon.ico` (fallback
+  browser lama).
+- **MIME type salah diperbaiki** di 4 view yang sebelumnya menandai file
+  `.webp` sebagai `type="image/x-icon"` (cetak-print, print-depan,
+  print-nilai, sertifikat/publik).
+- `welcome.blade.php` (stub default Laravel) **tidak diberi favicon** — file
+  tidak dirujuk route mana pun.
+
+### File diubah
+
+| File                                                     | Perubahan                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `public/favicon.ico`                                     | 0 byte → 21498 byte, 4 ukuran (16/32/48/64 px), alpha transparan          |
+| `resources/views/layouts/admin.blade.php`                | 2 favicon link + logo di navbar navy + CSS `.brand-logo` / `.brand-text`  |
+| `resources/views/landing.blade.php`                      | 2 favicon link + logo di navbar white + CSS `.brand-logo` / `.brand-text` |
+| `resources/views/pendaftaran/create.blade.php`           | 2 favicon link + logo di navbar white + CSS `.brand-logo` / `.brand-text` |
+| `resources/views/auth/login.blade.php`                   | 2 favicon link (logo sudah ada sebelumnya)                                |
+| `resources/views/admin/sertifikat/cetak-print.blade.php` | `type="image/x-icon"` → `type="image/webp"` + fallback ico                |
+| `resources/views/admin/sertifikat/print-depan.blade.php` | `type="image/x-icon"` → `type="image/webp"` + fallback ico                |
+| `resources/views/admin/sertifikat/print-nilai.blade.php` | `type="image/x-icon"` → `type="image/webp"` + fallback ico                |
+| `resources/views/sertifikat/publik.blade.php`            | `type="image/x-icon"` → `type="image/webp"` + fallback ico                |
+
+### Pengujian
+
+- `/` → logo tampil proporsional di navbar white, favicon termuat.
+- `/pendaftaran` → sama, navbar white, logo + "SIM PKL Elmuna".
+- `/login` → logo di card navy gradient, kontras baik.
+- `/admin/dashboard` & `/admin/data-peserta` → logo di navbar navy, kontras
+  baik, menu dan tombol expand Sprint 9 tetap utuh.
+- Cek DOM: `naturalWidth/Height` = 1299×264, `clientWidth/Height` = 187×38 →
+  rasio render 4.92 identik dengan file asli (tidak teregang).
+
+### Tambahan — Navbar Admin dipindah ke Sidebar
+
+Permintaan client berikutnya: **"pindah navbar jadi sidebar"** (meneruskan
+butir layout B2 yang tadinya ditunda).
+
+- **Desktop (≥992px)** — `<aside class="sidebar sidebar-fixed d-none d-lg-flex">`
+  positioned `fixed` di kiri, lebar 300px (`--sidebar-w`), gradien navy,
+  brand di atas, 5 menu, footer (user + Logout) menempel bawah.
+- **Mobile (<992px)** — sidebar fixed `display:none`, muncul topbar navy
+  bertombol hamburger yang membuka `<div class="offcanvas" id="sidebarMobile">`
+  dengan lebar 300px. Konten `.content-wrapper` jadi `margin-left: 0`.
+- **Kelas `.offcanvas` dan sidebar fixed sengaja dipisah jadi dua elemen.**
+  Percobaan awal memakai satu elemen untuk dua fungsi gagal: Bootstrap
+  `.offcanvas` mengunci `width: var(--bs-offcanvas-width)` (400px) plus
+  `visibility:hidden` + `transform:translateX(-100%)`, sehingga override
+  CSS tidak bisa menkidsi sidebar fixed. Pemisahan elemen menghapus
+  seluruh kelas `!important`.
+- **Logo di sidebar dikecilkan ke `height: 30px`** (±148px lebar) dan
+  `--sidebar-w` dinaikkan ke 300px — pada 260px teks brand "SIM PKL Elmuna"
+  ikut terpotong. Rasio logo tetap terjaga (`width: auto`).
+- Penanda menu aktif tetap bekerja di sub-rute (pakai `request()->is('admin/...*')`).
+
+**Verifikasi:** `/admin/dashboard`, `/admin/penerimaan-peserta`,
+`/admin/data-peserta`, `/admin/data-peserta/terhapus`, `/admin/data-peserta/3/edit`,
+`/admin/sertifikat`, `/admin/sertifikat/buat/3`, `/admin/pengaturan` — semua
+HTTP 200, sidebar 300px di semua halaman. Mobile 375px: topbar tampil, drawer
+buka/tutup benar, `body` scroll lock dilepas. `php artisan test` → 2 passed.
+Hanya `layouts/admin.blade.php` yang berubah.
+
+### Tambahan — Poles Tampilan Admin
+
+Permintaan client berikutnya: **"perbaiki semua tampilan agar lebih bagus"**
+(meneruskan butir warna B1 dan layout B2). Fokus pada konsistensi visual,
+bukan menambah fitur.
+
+#### Yang diubah
+
+**`layouts/admin.blade.php`** (satu file, diwarisi 11 view admin):
+
+- Latar `body` putih → `#F4F6FA` supaya kartu putih menONTOK.
+- Kartu → `card-soft` (tanpa border, radius 14px, shadow halus).
+- Judul/subjudul halaman → `page-title` (navy tebal) + `page-sub`.
+- Label form → `form-label-brand`.
+- Tombol brand: `btn-navy`, `btn-orange`, `btn-outline-navy`,
+  `btn-soft-success`, `btn-soft-danger` (tombol merah/oranye solid terlalu
+  keras untuk dipakai bertumpuk di setiap baris tabel).
+- Header modal → `modal-header-brand` (navy).
+- Badge navy → `badge-navy`.
+- Tabel: header uppercase `letter-spacing` di atas `#F7F9FC`, padding sel
+  `8.8px 12px`, tanpa border bawah di baris terakhir.
+- Utilitas tabel: `.nowrap` (tidak wrap), `.clip` (ellipsis + `title`),
+  `.aksi` (sel aksi satu baris + tombol kecil).
+- Kartu statistik: `.stat-card` (garis atas navy), `.stat-label`, `.stat-value`.
+- Pintasan: `.shortcut`, `.shortcut-bar`, `.shortcut-judul`, `.shortcut-ket`.
+
+**Tabel di 4 halaman** — semua sel aksi kini satu baris:
+
+| Halaman                 | Tinggi baris sebelum → sesudah |
+| ----------------------- | ------------------------------ |
+| `sertifikat/index`      | 270px → 46px                   |
+| `data-peserta/index`    | 313px aksi → 1 baris           |
+| `data-peserta/terhapus` | ditambahkan `.aksi`            |
+| `penerimaan/index`      | ditambahkan `.aksi`            |
+
+**`admin/dashboard.blade.php`** — 3 kartu statistik pakai `.stat-card` +
+angka besar 2,1rem, dan halaman yang tadinya kosong di bawahnya kini diisi
+kartu **Pintasan** berisi 3 tautan ke menu yang paling sering dipakai
+(Penerimaan, Data Peserta, Sertifikat).
+
+**`admin/sertifikat/show.blade.php`** — tombol Cetak `text-white` +
+`background:#123B63` inline → `btn-navy`; badge "Baik" inline → `badge-navy`;
+tabel nilai diberi `.nowrap`.
+
+#### Yang SENGAJA tidak diubah
+
+- Empat view cetak (`cetak-print`, `print-depan`, `print-nilai`,
+  `sertifikat/publik`) — output cetak, bukan UI aplikasi.
+- Tidak ada library UI baru (Tailwind dsb tetap dilarang).
+
+#### Hasil verifikasi
+
+- `php -l` 11 view admin → bersih; `php artisan view:clear` → 200 di `/login`.
+- `php artisan test` → **2 passed (2 assertions)**.
+- Audit kelas yatim: semua kelas yang dipakai di view punya definisi di
+  layout (terygonol `btn-outline-navy` yang sempat dipakai 24× tanpa definisi).
+- Probe DOM (viewport 1500px via CDP): sidebar `display:flex`, radius kartu
+  14px, `thead` uppercase, baris tabel 46px, padding sel 8,8px × 12px,
+  `btn-orange` `rgb(244,123,32)`, `btn-outline-navy` navy.
+
+#### Menutup item client
+
+- **B1 (warna)** — tertutup. Palet navy `#123B63` + oranye `#F47B20` kini
+  dipakai konsisten lewat kelas, bukan `style` inline.
+- **B2 (layout)** — tertutup. Tinggi baris tabel sudah seragam, kartu
+  dashboard terisi, jarak antar-elemen rapi.
+- B3–B5 (tipografi, density tabel, tombol & form) — sudah ikut dikerjakan
+  sebagian di sprint ini, tapi tetap menunggu penilaian client.
+
+### Di luar lingkup sprint ini
+
+- C2 (deadline), C3 (referensi desain), C4 (perangkat) belum dijawab.
+- UAT Likert masih **menunggu data responden** (tidak boleh difabrikasi).
+
 ## Catatan Global
 
 - **Stack:** Laravel 12 (MVC), Bootstrap via CDN + CSS murni, DomPDF, PhpSpreadsheet,
   Gmail SMTP, Fonnte untuk WhatsApp.
 - **Tidak ada package auth tambahan** — login memakai `Auth::attempt()` bawaan Laravel.
 - **Tidak ada dependency baru** selain DomPDF & PhpSpreadsheet yang sudah disetujui.
-- **Aset gambar:** folder `rule-ai/bahan` masih kosong → semua aset memakai
-  placeholder/alt sementara.
+- **Aset gambar:** sudah lengkap. Aset ada di `public/img/` (bukan di
+  `rule-ai/bahan`, folder itu hanya tempat referensi/referensi client).
+  Lihat Sprint 7 (sertifikat, QR, tanda tangan) dan Sprint 10 (logo +
+  favicon, sidebar, poles tampilan). Tidak ada lagi placeholder yang perlu
+  diganti.
 - **Kredensial** (Gmail SMTP & Fonnte) sudah final di `.env`.
 - **Queue:** memakai `sync` (bukan `database`) karena akan dideploy ke shared
   hosting yang tidak mendukung proses daemon `queue:listen`. Lihat catatan
