@@ -5,8 +5,8 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-0" style="color:#123B63;">Penerimaan Peserta PKL</h3>
-            <p class="text-muted mb-0" style="font-size:.875rem;">Validasi pendaftar PKL yang masuk.</p>
+            <h3 class="page-title">Penerimaan Peserta PKL</h3>
+            <p class="page-sub">Validasi pendaftar PKL yang masuk.</p>
         </div>
     </div>
 
@@ -28,16 +28,16 @@
                 </a>
             </li>
         </ul>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+        <button type="button" class="btn btn-sm btn-outline-navy" id="btnExpandAll">
             &#9776; Tampilkan Semua Data
         </button>
     </div>
 
     {{-- Tabel --}}
-    <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+    <div class="card card-soft">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead style="background:#F7F9FC;">
+                <thead>
                     <tr>
                         <th style="width:50px;">No</th>
                         <th>Nama</th>
@@ -64,12 +64,13 @@
                 <tbody>
                     @forelse ($peserta as $i => $p)
                         <tr>
-                            <td>{{ $peserta->firstItem() + $i }}</td>
-                            <td class="fw-semibold">{{ $p->nama }}</td>
-                            <td>{{ $p->nis }}</td>
-                            <td>{{ $p->asal_sekolah }}</td>
-                            <td>{{ $p->jurusan }}</td>
-                            <td>{{ $p->email }}</td>
+                            <td class="nowrap">{{ $peserta->firstItem() + $i }}</td>
+                            <td class="fw-semibold"><span class="clip"
+                                    title="{{ $p->nama }}">{{ $p->nama }}</span></td>
+                            <td class="nowrap">{{ $p->nis }}</td>
+                            <td><span class="clip" title="{{ $p->asal_sekolah }}">{{ $p->asal_sekolah }}</span></td>
+                            <td><span class="clip" title="{{ $p->jurusan }}">{{ $p->jurusan }}</span></td>
+                            <td class="nowrap">{{ $p->email }}</td>
                             <td class="col-extra d-none">{{ $p->nik }}</td>
                             <td class="col-extra d-none">{{ $p->jenis_kelamin }}</td>
                             <td class="col-extra d-none">{{ $p->tempat_lahir }}</td>
@@ -84,21 +85,21 @@
                             <td class="col-extra d-none">{{ $p->nama_ibu }}</td>
                             <td class="col-extra d-none">
                                 {{ ucfirst(str_replace('_', ' ', (string) $p->status_pendaftaran)) }}</td>
-                            <td>
+                            <td class="aksi">
                                 <a href="{{ route('penerimaan.show', $p->id_peserta_pkl) }}"
-                                    class="btn btn-sm btn-outline-secondary">Detail</a>
+                                    class="btn btn-sm btn-outline-navy">Detail</a>
 
                                 @if ($tab === 'menunggu')
                                     {{-- ACC: trigger modal konfirmasi --}}
-                                    <button type="button" class="btn btn-sm text-white" style="background:#F47B20;"
-                                        data-bs-toggle="modal" data-bs-target="#modalKonfirmasi"
+                                    <button type="button" class="btn btn-sm btn-orange" data-bs-toggle="modal"
+                                        data-bs-target="#modalKonfirmasi"
                                         data-action="{{ route('penerimaan.terima', $p->id_peserta_pkl) }}" data-label="ACC"
                                         data-nama="{{ $p->nama }}" data-warna="success">
                                         ACC
                                     </button>
 
                                     {{-- Tolak: trigger modal konfirmasi --}}
-                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                    <button type="button" class="btn btn-sm btn-soft-danger" data-bs-toggle="modal"
                                         data-bs-target="#modalKonfirmasi"
                                         data-action="{{ route('penerimaan.tolak', $p->id_peserta_pkl) }}"
                                         data-label="Tolak" data-nama="{{ $p->nama }}" data-warna="danger">
@@ -132,7 +133,7 @@
     <div class="modal fade" id="modalKonfirmasi" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border:none; border-radius:14px;">
-                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+                <div class="modal-header modal-header-brand">
                     <h5 class="modal-title" id="modalJudul">Konfirmasi</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

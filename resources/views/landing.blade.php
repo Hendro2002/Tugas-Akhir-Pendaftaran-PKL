@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIM PKL Elmuna - Pendaftaran PKL Online</title>
+    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/webp">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         /* Tema warna 70-20-10: putih dominan, navy sekunder, oranye aksen */
@@ -25,8 +27,21 @@
         }
 
         .navbar-landing .navbar-brand {
-            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             color: var(--navy);
+        }
+
+        /* Logo Elmuna transparan — batas tinggi, rasio dijaga lewat width:auto */
+        .navbar-landing .brand-logo {
+            height: 42px;
+            width: auto;
+        }
+
+        .navbar-landing .brand-text {
+            font-weight: 700;
+            line-height: 1.1;
         }
 
         .btn-orange {
@@ -128,7 +143,9 @@
     {{-- Navbar --}}
     <nav class="navbar navbar-expand-lg navbar-landing sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('landing') }}">SIM PKL Elmuna</a>
+            <a class="navbar-brand" href="{{ route('landing') }}">
+                <img src="{{ asset('img/elmuna2.webp') }}" alt="Logo Elmuna" class="brand-logo">
+            </a>
             <div class="ms-auto">
                 <a href="{{ route('login') }}" class="btn btn-outline-navy btn-sm">Login Admin</a>
             </div>

@@ -5,25 +5,25 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-0" style="color:#123B63;">Data Peserta PKL</h3>
-            <p class="text-muted mb-0" style="font-size:.875rem;">Peserta yang sudah diterima dan sedang menjalani PKL.</p>
+            <h3 class="page-title">Data Peserta PKL</h3>
+            <p class="page-sub">Peserta yang sudah diterima dan sedang menjalani PKL.</p>
         </div>
-        <a href="{{ route('data-peserta.terhapus') }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ route('data-peserta.terhapus') }}" class="btn btn-outline-navy btn-sm">
             Data Terhapus
         </a>
     </div>
 
     {{-- Filter bar --}}
-    <div class="card border-0 mb-3" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+    <div class="card card-soft mb-3">
         <div class="card-body p-3">
             <form method="GET" action="{{ route('data-peserta.index') }}" class="row g-2 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Cari</label>
+                    <label class="form-label form-label-brand mb-1">Cari</label>
                     <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm"
                         placeholder="Nama / NIS / sekolah">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Kolom Tanggal</label>
+                    <label class="form-label form-label-brand mb-1">Kolom Tanggal</label>
                     <select name="kolom_tanggal" class="form-select form-select-sm">
                         <option value="">-- Pilih --</option>
                         <option value="tanggal_mulai_pkl"
@@ -37,17 +37,17 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Dari</label>
+                    <label class="form-label form-label-brand mb-1">Dari</label>
                     <input type="date" name="dari" value="{{ request('dari') }}" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label mb-1" style="font-size:.8rem; color:#123B63;">Sampai</label>
+                    <label class="form-label form-label-brand mb-1">Sampai</label>
                     <input type="date" name="sampai" value="{{ request('sampai') }}"
                         class="form-control form-control-sm">
                 </div>
                 <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-sm text-white flex-fill" style="background:#F47B20;">Cari</button>
-                    <a href="{{ route('data-peserta.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                    <button type="submit" class="btn btn-sm btn-orange flex-fill">Cari</button>
+                    <a href="{{ route('data-peserta.index') }}" class="btn btn-sm btn-outline-navy">Reset</a>
                 </div>
             </form>
         </div>
@@ -55,19 +55,19 @@
 
     {{-- Export --}}
     <div class="d-flex justify-content-between mb-2">
-        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExpandAll">
+        <button type="button" class="btn btn-sm btn-outline-navy" id="btnExpandAll">
             &#9776; Tampilkan Semua Data
         </button>
-        <a href="{{ route('data-peserta.export', request()->query()) }}" class="btn btn-sm btn-success">
+        <a href="{{ route('data-peserta.export', request()->query()) }}" class="btn btn-sm btn-soft-success">
             Export Excel
         </a>
     </div>
 
     {{-- Tabel --}}
-    <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+    <div class="card card-soft">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead style="background:#F7F9FC;">
+                <thead>
                     <tr>
                         <th style="width:50px;">No</th>
                         <th style="width:70px;">Foto</th>
@@ -92,27 +92,28 @@
                         <th class="col-extra d-none">Nama Ibu</th>
                         <th class="col-extra d-none">Jurusan</th>
                         <th class="col-extra d-none">Status Pendaftaran</th>
-                        <th style="width:260px;">Aksi</th>
+                        <th style="width:290px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($peserta as $i => $p)
                         <tr>
-                            <td>{{ $peserta->firstItem() + $i }}</td>
+                            <td class="nowrap">{{ $peserta->firstItem() + $i }}</td>
                             <td>
                                 <img src="{{ route('admin.foto', $p->id_peserta_pkl) }}" alt="Foto {{ $p->nama }}"
                                     width="40" height="40" style="object-fit:cover; border-radius:50%;">
                             </td>
-                            <td class="fw-semibold">{{ $p->nama }}</td>
-                            <td>{{ $p->nis }}</td>
-                            <td>{{ $p->asal_sekolah }}</td>
-                            <td>{{ $p->tanggal_mulai_pkl?->format('d-m-Y') ?? '—' }}</td>
-                            <td>{{ $p->tanggal_selesai_pkl?->format('d-m-Y') ?? '—' }}</td>
-                            <td>
+                            <td class="fw-semibold"><span class="clip"
+                                    title="{{ $p->nama }}">{{ $p->nama }}</span></td>
+                            <td class="nowrap">{{ $p->nis }}</td>
+                            <td><span class="clip" title="{{ $p->asal_sekolah }}">{{ $p->asal_sekolah }}</span></td>
+                            <td class="nowrap">{{ $p->tanggal_mulai_pkl?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="nowrap">{{ $p->tanggal_selesai_pkl?->format('d-m-Y') ?? '—' }}</td>
+                            <td class="nowrap">
                                 @if ($p->status_pkl === 'belum_mulai')
                                     <span class="badge text-bg-secondary">Belum Mulai</span>
                                 @elseif ($p->status_pkl === 'berlangsung')
-                                    <span class="badge" style="background:#123B63;">Berlangsung</span>
+                                    <span class="badge badge-navy">Berlangsung</span>
                                 @else
                                     <span class="badge text-bg-success">Selesai</span>
                                 @endif
@@ -133,13 +134,13 @@
                             <td class="col-extra d-none">{{ $p->jurusan }}</td>
                             <td class="col-extra d-none">
                                 {{ ucfirst(str_replace('_', ' ', (string) $p->status_pendaftaran)) }}</td>
-                            <td>
+                            <td class="aksi">
                                 <a href="{{ route('data-peserta.edit', $p->id_peserta_pkl) }}"
-                                    class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    class="btn btn-sm btn-outline-navy">Edit</a>
 
                                 {{-- Tombol Buat Sertifikat: ke form pembuatan sertifikat (Sprint 7) --}}
                                 <a href="{{ route('sertifikat.create', $p->id_peserta_pkl) }}"
-                                    class="btn btn-sm text-white" style="background:#F47B20;">
+                                    class="btn btn-sm btn-orange">
                                     Buat Sertifikat
                                 </a>
 
@@ -149,10 +150,10 @@
                                     class="d-inline"
                                     onsubmit="return confirm('Kirim jadwal PKL &quot;{{ $p->nama }}&quot; via Email &amp; WhatsApp?');">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Kirim Jadwal</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-navy">Kirim Jadwal</button>
                                 </form>
 
-                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                <button type="button" class="btn btn-sm btn-soft-danger" data-bs-toggle="modal"
                                     data-bs-target="#modalHapus"
                                     data-action="{{ route('data-peserta.destroy', $p->id_peserta_pkl) }}"
                                     data-nama="{{ $p->nama }}">
@@ -179,8 +180,8 @@
     {{-- Modal konfirmasi hapus (soft delete) --}}
     <div class="modal fade" id="modalHapus" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border:none; border-radius:14px;">
-                <div class="modal-header" style="background:#123B63; color:#fff; border-radius:14px 14px 0 0;">
+            <div class="modal-content" style="border:none; border-radius:14px; overflow:hidden;">
+                <div class="modal-header modal-header-brand">
                     <h5 class="modal-title">Hapus Peserta</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

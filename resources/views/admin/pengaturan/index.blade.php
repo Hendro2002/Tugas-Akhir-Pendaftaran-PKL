@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="mb-4">
-        <h3 class="fw-bold" style="color:#123B63;">Pengaturan Aplikasi</h3>
-        <p class="text-muted mb-0" style="font-size:.875rem;">
+        <h3 class="page-title">Pengaturan Aplikasi</h3>
+        <p class="page-sub">
             Kelola username &amp; password akun admin.
         </p>
     </div>
@@ -13,7 +13,7 @@
     <div class="row g-4">
         {{-- Username --}}
         <div class="col-md-6">
-            <div class="card border-0 h-100" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft h-100">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-1" style="color:#123B63;">Username</h5>
                     <p class="text-muted mb-3" style="font-size:.85rem;">
@@ -34,7 +34,7 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="btn text-white" style="background:#F47B20;">
+                        <button type="submit" class="btn btn-orange">
                             Simpan Username
                         </button>
                     </form>
@@ -44,7 +44,7 @@
 
         {{-- Password --}}
         <div class="col-md-6">
-            <div class="card border-0 h-100" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft h-100">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-1" style="color:#123B63;">Password</h5>
                     <p class="text-muted mb-3" style="font-size:.85rem;">
@@ -82,7 +82,7 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="btn text-white" style="background:#F47B20;">
+                        <button type="submit" class="btn btn-orange">
                             Simpan Password
                         </button>
                     </form>
@@ -92,7 +92,7 @@
 
         {{-- Email (read-only) --}}
         <div class="col-12">
-            <div class="card border-0" style="border-radius:14px; box-shadow:0 4px 16px rgba(18,59,99,.10);">
+            <div class="card card-soft">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-1" style="color:#123B63;">Email Admin</h5>
                     <p class="text-muted mb-3" style="font-size:.85rem;">

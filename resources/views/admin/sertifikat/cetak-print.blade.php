@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
-    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/x-icon">
+    <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/webp">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <title>Elmuna | Cetak Sertifikat Bahasa Inggris</title>
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
