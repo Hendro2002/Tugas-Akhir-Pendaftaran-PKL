@@ -604,31 +604,31 @@ bukan menambah fitur.
 
 #### File diubah
 
-Commit `sprint 10: poles tampilan admin` — 21 file, +1022 / −354 baris.
+Commit `sprint 10: poles tampilan admin` — 21 file, +1074 / −356 baris.
 
-| File                                                     | +/- | Perubahan                                                                 |
-| -------------------------------------------------------- | --- | ------------------------------------------------------------------------- |
-| `resources/views/layouts/admin.blade.php`                | +425/−61 | Sidebar fixed (desktop) + offcanvas (mobile) + design system CSS baru        |
-| `resources/views/pendaftaran/create.blade.php`           | +171/−86 | Navbar white dengan logo, form dirapikan                                      |
-| `resources/views/admin/dashboard.blade.php`              | +52/−11 | Kartu statistik `.stat-card`, kartu Pintasan baru                            |
-| `resources/views/admin/sertifikat/index.blade.php`       | +36/−38 | Sel aksi 7 tombol → 1 baris, tombol brand, `.nowrap`/`.clip`                 |
-| `resources/views/admin/sertifikat/show.blade.php`        | +32/−33 | Tombol Cetak + badge "Baik" → kelas brand, tabel nilai `.nowrap`              |
-| `resources/views/admin/data-peserta/index.blade.php`     | +31/−30 | `.aksi`, `.nowrap`, `.clip`, `badge-navy`                                     |
-| `resources/views/landing.blade.php`                      | +19/−2  | Navbar white dengan logo + favicon                                            |
-| `resources/views/admin/penerimaan/index.blade.php`       | +18/−17 | `.aksi`, `.nowrap`, `.clip`, tombol brand                                     |
-| `resources/views/admin/sertifikat/create.blade.php`      | +17/−17 | `card-soft`, `form-label-brand`, `modal-header-brand`                        |
-| `resources/views/admin/sertifikat/edit.blade.php`        | +17/−17 | `card-soft`, `form-label-brand`, `modal-header-brand`                        |
-| `resources/views/admin/data-peserta/terhapus.blade.php`  | +16/−15 | `.aksi`, `.nowrap`, `.clip`, tombol soft                                     |
-| `resources/views/admin/penerimaan/show.blade.php`        | +10/−10 | `card-soft`, `modal-header-brand`                                             |
-| `resources/views/admin/pengaturan/index.blade.php`       | +7/−7   | `card-soft` + `page-title`                                                   |
-| `resources/views/admin/data-peserta/edit.blade.php`      | +5/−5   | `card-soft`, `form-label-brand`                                              |
-| `public/favicon.ico`                                     | biner  | 0 byte (rusak) → 21498 byte, 4 ukuran, alpha transparan                       |
-| `resources/views/auth/login.blade.php`                   | +2     | Favicon link                                                                |
-| `resources/views/admin/sertifikat/cetak-print.blade.php` | +2/−1   | MIME `image/x-icon` → `image/webp` + fallback ico                             |
-| `resources/views/admin/sertifikat/print-depan.blade.php` | +2/−1   | MIME `image/x-icon` → `image/webp` + fallback ico                             |
-| `resources/views/admin/sertifikat/print-nilai.blade.php` | +2/−1   | MIME `image/x-icon` → `image/webp` + fallback ico                             |
-| `resources/views/sertifikat/publik.blade.php`            | +2/−1   | MIME `image/x-icon` → `image/webp` + fallback ico                             |
-| `rule-ai/hasil-sprint.md`                               | +175   | Dokumentasi Sprint 10                                                        |
+| File                                                     | +/-      | Perubahan                                                             |
+| -------------------------------------------------------- | -------- | --------------------------------------------------------------------- |
+| `resources/views/layouts/admin.blade.php`                | +425/−61 | Sidebar fixed (desktop) + offcanvas (mobile) + design system CSS baru |
+| `resources/views/pendaftaran/create.blade.php`           | +171/−86 | Navbar white dengan logo, form dirapikan                              |
+| `resources/views/admin/dashboard.blade.php`              | +52/−11  | Kartu statistik `.stat-card`, kartu Pintasan baru                     |
+| `resources/views/admin/sertifikat/index.blade.php`       | +36/−38  | Sel aksi 7 tombol → 1 baris, tombol brand, `.nowrap`/`.clip`          |
+| `resources/views/admin/sertifikat/show.blade.php`        | +32/−33  | Tombol Cetak + badge "Baik" → kelas brand, tabel nilai `.nowrap`      |
+| `resources/views/admin/data-peserta/index.blade.php`     | +31/−30  | `.aksi`, `.nowrap`, `.clip`, `badge-navy`                             |
+| `resources/views/landing.blade.php`                      | +19/−2   | Navbar white dengan logo + favicon                                    |
+| `resources/views/admin/penerimaan/index.blade.php`       | +18/−17  | `.aksi`, `.nowrap`, `.clip`, tombol brand                             |
+| `resources/views/admin/sertifikat/create.blade.php`      | +17/−17  | `card-soft`, `form-label-brand`, `modal-header-brand`                 |
+| `resources/views/admin/sertifikat/edit.blade.php`        | +17/−17  | `card-soft`, `form-label-brand`, `modal-header-brand`                 |
+| `resources/views/admin/data-peserta/terhapus.blade.php`  | +16/−15  | `.aksi`, `.nowrap`, `.clip`, tombol soft                              |
+| `resources/views/admin/penerimaan/show.blade.php`        | +10/−10  | `card-soft`, `modal-header-brand`                                     |
+| `resources/views/admin/pengaturan/index.blade.php`       | +7/−7    | `card-soft` + `page-title`                                            |
+| `resources/views/admin/data-peserta/edit.blade.php`      | +5/−5    | `card-soft`, `form-label-brand`                                       |
+| `public/favicon.ico`                                     | biner    | 0 byte (rusak) → 21498 byte, 4 ukuran, alpha transparan               |
+| `resources/views/auth/login.blade.php`                   | +2       | Favicon link                                                          |
+| `resources/views/admin/sertifikat/cetak-print.blade.php` | +2/−1    | MIME `image/x-icon` → `image/webp` + fallback ico                     |
+| `resources/views/admin/sertifikat/print-depan.blade.php` | +2/−1    | MIME `image/x-icon` → `image/webp` + fallback ico                     |
+| `resources/views/admin/sertifikat/print-nilai.blade.php` | +2/−1    | MIME `image/x-icon` → `image/webp` + fallback ico                     |
+| `resources/views/sertifikat/publik.blade.php`            | +2/−1    | MIME `image/x-icon` → `image/webp` + fallback ico                     |
+| `rule-ai/hasil-sprint.md`                                | +175     | Dokumentasi Sprint 10                                                 |
 
 > Catatan: `layouts/admin.blade.php` membesar 425 baris sebagian karena
 > **sidebar menggantikan navbar** — sidebar desktop dan offcanvas mobile berdiri
