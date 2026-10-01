@@ -5,10 +5,10 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-0" style="color:#123B63;">Edit Data Peserta</h3>
-            <p class="text-muted mb-0" style="font-size:.875rem;">Perbarui data peserta yang sudah diterima.</p>
+            <h3 class="page-title">Edit Data Peserta</h3>
+            <p class="page-sub">Perbarui data peserta yang sudah diterima.</p>
         </div>
-        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-secondary">Kembali</a>
+        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-navy">Kembali</a>
     </div>
 
     @if ($errors->any())
@@ -295,8 +295,8 @@
 
         <div class="card-footer d-flex gap-3 justify-content-end"
             style="background:#fff; border-top:1px solid #eef2f7; border-radius:0 0 14px 14px;">
-            <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-secondary">Batal</a>
-            <button type="submit" class="btn text-white" style="background:#F47B20;">Simpan Perubahan</button>
+            <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-navy">Batal</a>
+            <button type="submit" class="btn btn-orange">Simpan Perubahan</button>
         </div>
     </form>
 @endsection
