@@ -145,13 +145,12 @@
                                 </a>
 
                                 {{-- Tombol Kirim Jadwal: kirim notifikasi jadwal PKL manual (Sprint 7) --}}
-                                <form method="POST"
-                                    action="{{ route('data-peserta.kirim-jadwal', $p->id_peserta_pkl) }}"
-                                    class="d-inline"
-                                    onsubmit="return confirm('Kirim jadwal PKL &quot;{{ $p->nama }}&quot; via Email &amp; WhatsApp?');">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-navy">Kirim Jadwal</button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-navy btn-kirim-jadwal"
+                                    data-bs-toggle="modal" data-bs-target="#modalKirimJadwal"
+                                    data-nama="{{ $p->nama }}"
+                                    data-action="{{ route('data-peserta.kirim-jadwal', $p->id_peserta_pkl) }}">
+                                    Kirim Jadwal
+                                </button>
 
                                 <button type="button" class="btn btn-sm btn-soft-danger" data-bs-toggle="modal"
                                     data-bs-target="#modalHapus"
@@ -177,23 +176,22 @@
         {{ $peserta->links() }}
     </div>
 
-    {{-- Modal konfirmasi hapus (soft delete) --}}
-    <div class="modal fade" id="modalHapus" tabindex="-1">
+    {{-- Modal konfirmasi kirim jadwal --}}
+    <div class="modal fade" id="modalKirimJadwal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border:none; border-radius:14px; overflow:hidden;">
+            <div class="modal-content" style="border:none; border-radius:14px;">
                 <div class="modal-header modal-header-brand">
-                    <h5 class="modal-title">Hapus Peserta</h5>
+                    <h5 class="modal-title">Kirim Jadwal PKL</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-0" id="pesanHapus">Yakin?</p>
+                    <p class="mb-0" id="pesanKirimJadwal">Yakin?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <form method="POST" id="formHapus">
+                    <form method="POST" id="formKirimJadwal">
                         @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+                        <button type="submit" class="btn btn-navy">Ya, Kirim</button>
                     </form>
                 </div>
             </div>
@@ -204,15 +202,26 @@
 
 @push('scripts')
     <script>
+        // Modal kirim jadwal
+        var modalKirimJadwal = document.getElementById('modalKirimJadwal');
+        modalKirimJadwal.addEventListener('show.bs.modal', function(event) {
+            var tombol = event.relatedTarget;
+            document.getElementById('pesanKirimJadwal').textContent =
+                'Kirim jadwal PKL "' + tombol.getAttribute('data-nama') + '" via Email & WhatsApp?';
+            document.getElementById('formKirimJadwal').setAttribute('action', tombol.getAttribute('data-action'));
+        });
+
         // Modal hapus
         var modalHapus = document.getElementById('modalHapus');
-        modalHapus.addEventListener('show.bs.modal', function(event) {
-            var tombol = event.relatedTarget;
-            document.getElementById('pesanHapus').textContent =
-                'Yakin ingin menghapus peserta "' + tombol.getAttribute('data-nama') +
-                '"? Data bisa dikembalikan lewat halaman Data Terhapus.';
-            document.getElementById('formHapus').setAttribute('action', tombol.getAttribute('data-action'));
-        });
+        if (modalHapus) {
+            modalHapus.addEventListener('show.bs.modal', function(event) {
+                var tombol = event.relatedTarget;
+                document.getElementById('pesanHapus').textContent =
+                    'Yakin ingin menghapus peserta "' + tombol.getAttribute('data-nama') +
+                    '"? Data bisa dikembalikan lewat halaman Data Terhapus.';
+                document.getElementById('formHapus').setAttribute('action', tombol.getAttribute('data-action'));
+            });
+        }
 
         // Tombol toggle: tampilkan semua / sebagian kolom
         var expanded = false;

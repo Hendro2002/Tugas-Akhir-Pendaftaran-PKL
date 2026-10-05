@@ -147,7 +147,11 @@
                 <img src="{{ asset('img/elmuna2.webp') }}" alt="Logo Elmuna" class="brand-logo">
             </a>
             <div class="ms-auto">
-                <a href="{{ route('login') }}" class="btn btn-outline-navy btn-sm">Login Admin</a>
+                @auth
+                    <a href="{{ route('dashboard') }}" class="btn btn-orange btn-sm">Dashboard</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-outline-navy btn-sm">Login Admin</a>
+                @endauth
             </div>
         </div>
     </nav>

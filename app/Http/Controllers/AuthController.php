@@ -28,6 +28,8 @@ class AuthController extends Controller
             // Regenerate session untuk cegah session fixation
             $request->session()->regenerate();
 
+            sweetalert()->success('Berhasil masuk!', ['title' => 'Selamat datang kembali, Admin.']);
+
             return redirect()->intended('/admin/dashboard');
         }
 
@@ -46,6 +48,8 @@ class AuthController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        sweetalert()->success('Berhasil keluar!', ['title' => 'Sampai jumpa lagi.']);
 
         return redirect('/login');
     }

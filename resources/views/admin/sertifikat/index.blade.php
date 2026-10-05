@@ -137,15 +137,16 @@
                                     class="btn btn-sm btn-outline-navy" target="_blank">Print Depan</a>
                                 <a href="{{ route('sertifikat.cetak-nilai', $s->id) }}"
                                     class="btn btn-sm btn-outline-navy" target="_blank">Print Nilai</a>
-                                <form method="POST" action="{{ route('sertifikat.kirim', $s->id) }}" class="d-inline"
-                                    onsubmit="return confirm('{{ $s->status_kirim === 'terkirim' ? 'Sertifikat &quot;' . $s->nama . '&quot; sudah dikirim. Kirim ulang via Email &amp; WhatsApp?' : 'Kirim sertifikat &quot;' . $s->nama . '&quot; via Email &amp; WhatsApp?' }}');">
-                                    @csrf
+                                <button type="button" class="btn btn-sm btn-orange btn-kirim-sertifikat"
+                                    data-bs-toggle="modal" data-bs-target="#modalKirimSertifikat"
+                                    data-nama="{{ $s->nama }}" data-status="{{ $s->status_kirim }}"
+                                    data-action="{{ route('sertifikat.kirim', $s->id) }}">
                                     @if ($s->status_kirim === 'terkirim')
-                                        <button type="submit" class="btn btn-sm btn-orange">Kirim Ulang</button>
+                                        Kirim Ulang
                                     @else
-                                        <button type="submit" class="btn btn-sm btn-orange">Kirim</button>
+                                        Kirim
                                     @endif
-                                </form>
+                                </button>
                                 <a href="{{ route('sertifikat.edit', $s->id) }}"
                                     class="btn btn-sm btn-outline-navy">Edit</a>
                                 <button type="button" class="btn btn-sm btn-soft-danger" data-bs-toggle="modal"
@@ -207,11 +208,47 @@
         });
     </script>
 
+    {{-- Modal konfirmasi kirim sertifikat --}}
+    <div class="modal fade" id="modalKirimSertifikat" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border:none; border-radius:14px;">
+                <div class="modal-header modal-header-brand">
+                    <h5 class="modal-title">Kirim Sertifikat</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="pesanKirimSertifikat">Yakin?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <form method="POST" id="formKirimSertifikat">
+                        @csrf
+                        <button type="submit" class="btn btn-orange">Ya, Kirim</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Panel samping: detail sertifikat --}}
 @endsection
 
 @push('scripts')
     <script>
+        // Modal kirim sertifikat
+        var modalKirimSertifikat = document.getElementById('modalKirimSertifikat');
+        modalKirimSertifikat.addEventListener('show.bs.modal', function(event) {
+            var tombol = event.relatedTarget;
+            var nama = tombol.getAttribute('data-nama');
+            var status = tombol.getAttribute('data-status');
+            document.getElementById('pesanKirimSertifikat').textContent =
+                status === 'terkirim' ?
+                'Sertifikat "' + nama + '" sudah dikirim. Kirim ulang via Email & WhatsApp?' :
+                'Kirim sertifikat "' + nama + '" via Email & WhatsApp?';
+            document.getElementById('formKirimSertifikat').setAttribute('action', tombol.getAttribute(
+                'data-action'));
+        });
+
         // Tombol toggle: tampilkan semua / sebagian kolom
         var expanded = false;
         document.getElementById('btnExpandAll').addEventListener('click', function() {
