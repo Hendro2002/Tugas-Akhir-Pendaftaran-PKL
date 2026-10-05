@@ -524,20 +524,26 @@
                     <i class="bi bi-chevron-right nav-arrow"></i>
                 </a>
             </li>
+            <li>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="nav-link w-100 text-start">
+                        <i class="bi bi-box-arrow-right nav-icon"></i>
+                        <span class="nav-text">Logout</span>
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+                    </button>
+                </form>
+            </li>
         </ul>
 
         <div class="sidebar-footer">
             <div class="sidebar-footer-label">Login sebagai</div>
             <div class="user-info">
-                <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 1, 1)) }}</div>
+                <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</div>
                 <div>
                     <div class="user-name">{{ Auth::user()->name }}</div>
                 </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn-logout">Logout</button>
-            </form>
         </div>
     </aside>
 
@@ -598,19 +604,25 @@
                         <i class="bi bi-chevron-right nav-arrow"></i>
                     </a>
                 </li>
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="nav-link w-100 text-start">
+                            <i class="bi bi-box-arrow-right nav-icon"></i>
+                            <span class="nav-text">Logout</span>
+                            <i class="bi bi-chevron-right nav-arrow"></i>
+                        </button>
+                    </form>
+                </li>
             </ul>
             <div class="sidebar-footer mt-auto">
                 <div class="sidebar-footer-label">Login sebagai</div>
                 <div class="user-info">
-                    <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 1, 1)) }}</div>
+                    <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</div>
                     <div>
                         <div class="user-name">{{ Auth::user()->name }} [Admin]</div>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-logout">Logout</button>
-                </form>
             </div>
         </div>
     </div>
