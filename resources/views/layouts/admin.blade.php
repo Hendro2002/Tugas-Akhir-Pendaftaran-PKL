@@ -8,6 +8,7 @@
     <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/webp">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         /* Tema warna 70-20-10 */
         :root {
@@ -237,7 +238,10 @@
             --bs-btn-border-radius: .5rem;
         }
 
-        /* ===== Sidebar ===== */
+        /* ===== Sidebar =====
+           Struktur menu & ikon mengikuti screenshot user (label "MENU",
+           ikon kiri, panah kanan, footer "Login sebagai"), tapi warna
+           TETAP brand navy/orange. */
         .sidebar {
             width: var(--sidebar-w);
             background: linear-gradient(180deg, var(--navy) 0%, #1b5288 100%);
@@ -275,6 +279,17 @@
             font-size: .95rem;
         }
 
+        /* Label kategori, meniru screenshot ("MENU"). */
+        .sidebar-nav-header {
+            display: block;
+            color: rgba(255, 255, 255, .55);
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            padding: 8px 14px 6px;
+        }
+
         .sidebar-nav {
             list-style: none;
             margin: 0;
@@ -282,14 +297,34 @@
             flex: 1;
         }
 
+        /* Item menu: ikon kiri + label, panah chevron di kanan. */
         .sidebar-nav .nav-link {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             color: rgba(255, 255, 255, .85);
             font-weight: 500;
             padding: 10px 14px;
             border-radius: 10px;
             margin-bottom: 4px;
             transition: background-color .15s ease, color .15s ease;
+        }
+
+        .sidebar-nav .nav-link .nav-icon {
+            font-size: 1.05rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav .nav-link .nav-text {
+            flex: 1;
+        }
+
+        .sidebar-nav .nav-link .nav-arrow {
+            font-size: .7rem;
+            line-height: 1;
+            opacity: .7;
+            flex-shrink: 0;
         }
 
         .sidebar-nav .nav-link:hover {
@@ -303,9 +338,45 @@
             font-weight: 600;
         }
 
+        .sidebar-nav .nav-link.active .nav-arrow {
+            opacity: 1;
+        }
+
         .sidebar-footer {
             padding: 14px 16px;
             border-top: 1px solid rgba(255, 255, 255, .12);
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, .05);
+            border-radius: 12px;
+            margin: 12px;
+        }
+
+        /* Label kecil "Login sebagai" ala screenshot. */
+        .sidebar-footer-label {
+            color: rgba(255, 255, 255, .6);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-footer .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-footer .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--orange);
+            color: #FFFFFF;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
         }
 
@@ -313,7 +384,14 @@
             color: #FFFFFF;
             font-weight: 600;
             font-size: .9rem;
-            margin-bottom: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar-footer .user-email {
+            color: rgba(255, 255, 255, .6);
+            font-size: .78rem;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -322,7 +400,7 @@
         .btn-logout {
             background: none;
             border: none;
-            color: #ff8f9b;
+            color: #c9d1d9;
             padding: 0;
             font-size: .9rem;
         }
@@ -369,6 +447,11 @@
             background: linear-gradient(135deg, var(--navy) 0%, #1b5288 100%);
         }
 
+        /* Tulisan brand di topbar mobile = PUTIH (sesuai permintaan). */
+        .topbar-mobile .navbar-brand {
+            color: #FFFFFF;
+        }
+
         @media (max-width: 991.98px) {
             .sidebar-fixed {
                 display: none;
@@ -396,30 +479,61 @@
         </a>
 
         <ul class="sidebar-nav">
+            <span class="sidebar-nav-header">Menu</span>
             <li>
                 <a class="nav-link {{ request()->is('admin/dashboard') ? 'active' : '' }}"
-                    href="{{ route('dashboard') }}">Dashboard</a>
+                    href="{{ route('dashboard') }}">
+                    <i class="bi bi-grid-fill nav-icon"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
             </li>
             <li>
                 <a class="nav-link {{ request()->is('admin/penerimaan-peserta') ? 'active' : '' }}"
-                    href="/admin/penerimaan-peserta">Penerimaan Peserta</a>
+                    href="/admin/penerimaan-peserta">
+                    <i class="bi bi-folder2-open nav-icon"></i>
+                    <span class="nav-text">Penerimaan Peserta</span>
+                    <i class="bi bi-chevron-right nav-arrow"></i>
+                </a>
             </li>
             <li>
                 <a class="nav-link {{ request()->is('admin/data-peserta*') ? 'active' : '' }}"
-                    href="/admin/data-peserta">Data Peserta</a>
+                    href="/admin/data-peserta">
+                    <i class="bi bi-folder2-open nav-icon"></i>
+                    <span class="nav-text">Data Peserta</span>
+                    <i class="bi bi-chevron-right nav-arrow"></i>
+                </a>
             </li>
             <li>
-                <a class="nav-link {{ request()->is('admin/sertifikat*') ? 'active' : '' }}"
-                    href="/admin/sertifikat">Sertifikat</a>
+                <a class="nav-link {{ request()->is('admin/sertifikat*') ? 'active' : '' }}" href="/admin/sertifikat">
+                    <i class="bi bi-award nav-icon"></i>
+                    <span class="nav-text">Sertifikat</span>
+                    <i class="bi bi-chevron-right nav-arrow"></i>
+                </a>
             </li>
             <li>
-                <a class="nav-link {{ request()->is('admin/pengaturan*') ? 'active' : '' }}"
-                    href="/admin/pengaturan">Pengaturan</a>
+                <a class="nav-link {{ request()->is('admin/pengaturan*') ? 'active' : '' }}" href="/admin/pengaturan">
+                    <i class="bi bi-gear nav-icon"></i>
+                    <span class="nav-text">Pengaturan</span>
+                    <i class="bi bi-chevron-right nav-arrow"></i>
+                </a>
+            </li>
+            <li>
+                <a class="nav-link" href="{{ route('landing') }}">
+                    <i class="bi bi-house-door nav-icon"></i>
+                    <span class="nav-text">Halaman Awal</span>
+                    <i class="bi bi-chevron-right nav-arrow"></i>
+                </a>
             </li>
         </ul>
 
         <div class="sidebar-footer">
-            <div class="user-name">{{ Auth::user()->name }}</div>
+            <div class="sidebar-footer-label">Login sebagai</div>
+            <div class="user-info">
+                <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 1, 1)) }}</div>
+                <div>
+                    <div class="user-name">{{ Auth::user()->name }}</div>
+                </div>
+            </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn-logout">Logout</button>
@@ -437,29 +551,62 @@
         </div>
         <div class="sidebar offcanvas-body d-flex flex-column p-0">
             <ul class="sidebar-nav">
+                <span class="sidebar-nav-header">Menu</span>
                 <li>
                     <a class="nav-link {{ request()->is('admin/dashboard') ? 'active' : '' }}"
-                        href="{{ route('dashboard') }}">Dashboard</a>
+                        href="{{ route('dashboard') }}">
+                        <i class="bi bi-grid-fill nav-icon"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
                 </li>
                 <li>
                     <a class="nav-link {{ request()->is('admin/penerimaan-peserta') ? 'active' : '' }}"
-                        href="/admin/penerimaan-peserta">Penerimaan Peserta</a>
+                        href="/admin/penerimaan-peserta">
+                        <i class="bi bi-folder2-open nav-icon"></i>
+                        <span class="nav-text">Penerimaan Peserta</span>
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+                    </a>
                 </li>
                 <li>
                     <a class="nav-link {{ request()->is('admin/data-peserta*') ? 'active' : '' }}"
-                        href="/admin/data-peserta">Data Peserta</a>
+                        href="/admin/data-peserta">
+                        <i class="bi bi-folder2-open nav-icon"></i>
+                        <span class="nav-text">Data Peserta</span>
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+                    </a>
                 </li>
                 <li>
                     <a class="nav-link {{ request()->is('admin/sertifikat*') ? 'active' : '' }}"
-                        href="/admin/sertifikat">Sertifikat</a>
+                        href="/admin/sertifikat">
+                        <i class="bi bi-award nav-icon"></i>
+                        <span class="nav-text">Sertifikat</span>
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+                    </a>
                 </li>
                 <li>
                     <a class="nav-link {{ request()->is('admin/pengaturan*') ? 'active' : '' }}"
-                        href="/admin/pengaturan">Pengaturan</a>
+                        href="/admin/pengaturan">
+                        <i class="bi bi-gear nav-icon"></i>
+                        <span class="nav-text">Pengaturan</span>
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link" href="{{ route('landing') }}">
+                        <i class="bi bi-house-door nav-icon"></i>
+                        <span class="nav-text">Halaman Awal</span>
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+                    </a>
                 </li>
             </ul>
             <div class="sidebar-footer mt-auto">
-                <div class="user-name">{{ Auth::user()->name }}</div>
+                <div class="sidebar-footer-label">Login sebagai</div>
+                <div class="user-info">
+                    <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name, 1, 1)) }}</div>
+                    <div>
+                        <div class="user-name">{{ Auth::user()->name }} [Admin]</div>
+                    </div>
+                </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn-logout">Logout</button>
