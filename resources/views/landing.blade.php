@@ -278,34 +278,37 @@
                     </div>
                 </div>
                 <div class="col-lg-5 text-center">
-                    <svg class="hero-illustration" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi pendaftaran online">
-                        <circle cx="200" cy="160" r="140" fill="#ffffff" opacity=".08"/>
-                        <circle cx="320" cy="60" r="30" fill="#f97b1c" opacity=".9"/>
-                        <circle cx="70" cy="250" r="18" fill="#f97b1c" opacity=".7"/>
+                    <svg class="hero-illustration" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg"
+                        role="img" aria-label="Ilustrasi pendaftaran online">
+                        <circle cx="200" cy="160" r="140" fill="#ffffff" opacity=".08" />
+                        <circle cx="320" cy="60" r="30" fill="#f97b1c" opacity=".9" />
+                        <circle cx="70" cy="250" r="18" fill="#f97b1c" opacity=".7" />
                         <!-- laptop -->
-                        <rect x="95" y="90" width="210" height="135" rx="10" fill="#0c2a49"/>
-                        <rect x="105" y="100" width="190" height="115" rx="5" fill="#ffffff"/>
-                        <rect x="40" y="225" width="320" height="14" rx="7" fill="#d5dfeb"/>
-                        <rect x="165" y="225" width="70" height="6" rx="3" fill="#b4c4d6"/>
+                        <rect x="95" y="90" width="210" height="135" rx="10" fill="#0c2a49" />
+                        <rect x="105" y="100" width="190" height="115" rx="5" fill="#ffffff" />
+                        <rect x="40" y="225" width="320" height="14" rx="7" fill="#d5dfeb" />
+                        <rect x="165" y="225" width="70" height="6" rx="3" fill="#b4c4d6" />
                         <!-- isi layar: form -->
-                        <rect x="118" y="112" width="70" height="8" rx="4" fill="#12385f"/>
-                        <rect x="118" y="130" width="164" height="14" rx="4" fill="#e7eef6"/>
-                        <rect x="118" y="152" width="164" height="14" rx="4" fill="#e7eef6"/>
-                        <rect x="118" y="174" width="100" height="14" rx="4" fill="#e7eef6"/>
-                        <rect x="118" y="194" width="64" height="14" rx="7" fill="#f97b1c"/>
+                        <rect x="118" y="112" width="70" height="8" rx="4" fill="#12385f" />
+                        <rect x="118" y="130" width="164" height="14" rx="4" fill="#e7eef6" />
+                        <rect x="118" y="152" width="164" height="14" rx="4" fill="#e7eef6" />
+                        <rect x="118" y="174" width="100" height="14" rx="4" fill="#e7eef6" />
+                        <rect x="118" y="194" width="64" height="14" rx="7" fill="#f97b1c" />
                         <!-- kartu centang -->
                         <g>
-                            <rect x="270" y="150" width="100" height="56" rx="12" fill="#fff"/>
-                            <circle cx="298" cy="178" r="13" fill="#22a06b"/>
-                            <path d="M291 178l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                            <rect x="318" y="168" width="40" height="6" rx="3" fill="#12385f"/>
-                            <rect x="318" y="182" width="28" height="6" rx="3" fill="#b4c4d6"/>
+                            <rect x="270" y="150" width="100" height="56" rx="12" fill="#fff" />
+                            <circle cx="298" cy="178" r="13" fill="#22a06b" />
+                            <path d="M291 178l5 5 9-10" stroke="#fff" stroke-width="3" fill="none"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <rect x="318" y="168" width="40" height="6" rx="3" fill="#12385f" />
+                            <rect x="318" y="182" width="28" height="6" rx="3" fill="#b4c4d6" />
                         </g>
                         <!-- topi wisuda -->
                         <g transform="translate(60 70)">
-                            <polygon points="40,0 80,18 40,36 0,18" fill="#f97b1c"/>
-                            <path d="M18 28v20c0 8 44 8 44 0V28l-22 10z" fill="#d9640f"/>
-                            <line x1="80" y1="18" x2="80" y2="44" stroke="#fff" stroke-width="3"/>
+                            <polygon points="40,0 80,18 40,36 0,18" fill="#f97b1c" />
+                            <path d="M18 28v20c0 8 44 8 44 0V28l-22 10z" fill="#d9640f" />
+                            <line x1="80" y1="18" x2="80" y2="44" stroke="#fff"
+                                stroke-width="3" />
                         </g>
                     </svg>
                 </div>
@@ -348,48 +351,60 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="card-3d h-100 p-4">
                         <div class="icon-box">
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 100-6M22 20c0-3-2-5-5-5.7"/>
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="8" r="3.5" />
+                                <path d="M2 20c0-4 3-6 7-6s7 2 7 6" />
+                                <path d="M17 11a3 3 0 100-6M22 20c0-3-2-5-5-5.7" />
                             </svg>
                         </div>
                         <h5 class="fw-bold mb-2 mt-3" style="color:var(--navy);">Dibimbing Langsung</h5>
-                        <p class="text-muted mb-0" style="font-size:.9rem;">Pembimbing berpengalaman mendampingi proses belajarmu.</p>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Pembimbing berpengalaman mendampingi
+                            proses belajarmu.</p>
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card-3d h-100 p-4">
                         <div class="icon-box">
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="12" rx="2" />
+                                <path d="M8 20h8M12 16v4" />
                             </svg>
                         </div>
                         <h5 class="fw-bold mb-2 mt-3" style="color:var(--navy);">Praktik Dunia Nyata</h5>
-                        <p class="text-muted mb-0" style="font-size:.9rem;">Terlibat langsung dalam pekerjaan, bukan sekadar teori.</p>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Terlibat langsung dalam pekerjaan, bukan
+                            sekadar teori.</p>
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card-3d h-100 p-4">
                         <div class="icon-box">
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/>
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12l9-8 9 8" />
+                                <path d="M5 10v10h14V10" />
                             </svg>
                         </div>
                         <h5 class="fw-bold mb-2 mt-3" style="color:var(--navy);">Daftar dari Rumah</h5>
-                        <p class="text-muted mb-0" style="font-size:.9rem;">Pendaftaran 100% online, tanpa perlu datang ke kantor.</p>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Pendaftaran 100% online, tanpa perlu
+                            datang ke kantor.</p>
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="card-3d h-100 p-4">
                         <div class="icon-box">
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 5h16v11H8l-4 4z"/>
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f97b1c"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 5h16v11H8l-4 4z" />
                             </svg>
                         </div>
                         <h5 class="fw-bold mb-2 mt-3" style="color:var(--navy);">Info Otomatis</h5>
-                        <p class="text-muted mb-0" style="font-size:.9rem;">Hasil seleksi dikirim lewat Email dan WhatsApp.</p>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Hasil seleksi dikirim lewat Email dan
+                            WhatsApp.</p>
                     </div>
                 </div>
             </div>
@@ -495,7 +510,8 @@
                 <div class="col-lg-8">
                     <details class="faq-item mb-3">
                         <summary>Apakah pendaftaran ini berbayar?</summary>
-                        <p>Sesuaikan jawaban ini dengan kebijakan Elmuna (misalnya: pendaftaran PKL tidak dipungut biaya).</p>
+                        <p>Sesuaikan jawaban ini dengan kebijakan Elmuna (misalnya: pendaftaran PKL tidak dipungut
+                            biaya).</p>
                     </details>
                     <details class="faq-item mb-3">
                         <summary>Berapa lama proses validasi?</summary>
@@ -522,7 +538,7 @@
     {{-- Footer --}}
     <footer>
         <div class="container text-center">
-            &copy; {{ date('Y') }} SIM PKL Elmuna — Kabupaten Kebumen. Hak cipta dilindungi.
+            &copy; {{ date('Y') }} SIM PKL Elmuna — Elmuna Kebumen. Hak cipta dilindungi.
         </div>
     </footer>
 
