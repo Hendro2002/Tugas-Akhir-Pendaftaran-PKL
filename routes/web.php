@@ -16,7 +16,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('landing');
 
 Route::get('/pendaftaran', [PendaftaranController::class, 'create'])->name('pendaftaran.create');
-Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
+Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
+    ->name('pendaftaran.store')
+    ->middleware('throttle:3,1');
 
 // Halaman publik sertifikat — diakses lewat link bertoken (tanpa login)
 Route::get('/sertifikat/{token}', [SertifikatPklController::class, 'publik'])
@@ -27,7 +29,7 @@ Route::get('/sertifikat/{token}/cetak', [SertifikatPklController::class, 'publik
 // ===== Route autentikasi admin =====
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -59,7 +61,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
     // Modul Data Peserta PKL (Sprint 5)
     Route::get('/data-peserta', [DataPesertaController::class, 'index'])->name('data-peserta.index');
-    Route::get('/data-peserta/export', [DataPesertaController::class, 'export'])->name('data-peserta.export');
+    Route::post('/data-peserta/export', [DataPesertaController::class, 'export'])->name('data-peserta.export');
     Route::get('/data-peserta/terhapus', [DataPesertaController::class, 'terhapus'])->name('data-peserta.terhapus');
     Route::get('/data-peserta/{id}/edit', [DataPesertaController::class, 'edit'])->name('data-peserta.edit');
     Route::put('/data-peserta/{id}', [DataPesertaController::class, 'update'])->name('data-peserta.update');
@@ -71,7 +73,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Modul Pembuatan Sertifikat (Sprint 7)
     Route::get('/sertifikat', [SertifikatPklController::class, 'index'])
         ->name('sertifikat.index');
-    Route::get('/sertifikat/export', [SertifikatPklController::class, 'export'])
+    Route::post('/sertifikat/export', [SertifikatPklController::class, 'export'])
         ->name('sertifikat.export');
     Route::get('/sertifikat/buat/{id_peserta}', [SertifikatPklController::class, 'create'])
         ->name('sertifikat.create');
@@ -97,5 +99,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Modul Pengaturan Aplikasi (Sprint 6)
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
     Route::put('/pengaturan/username', [PengaturanController::class, 'updateUsername'])->name('pengaturan.username');
-    Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
+    Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])
+        ->name('pengaturan.password')
+        ->middleware('throttle:5,1');
 });

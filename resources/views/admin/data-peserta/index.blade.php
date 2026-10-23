@@ -58,9 +58,16 @@
         <button type="button" class="btn btn-sm btn-outline-navy" id="btnExpandAll">
             &#9776; Tampilkan Semua Data
         </button>
-        <a href="{{ route('data-peserta.export', request()->query()) }}" class="btn btn-sm btn-soft-success">
-            Export Excel
-        </a>
+        <form method="POST" action="{{ route('data-peserta.export') }}" class="d-inline">
+            @csrf
+            <input type="hidden" name="q" value="{{ request('q') }}">
+            <input type="hidden" name="kolom_tanggal" value="{{ request('kolom_tanggal') }}">
+            <input type="hidden" name="dari" value="{{ request('dari') }}">
+            <input type="hidden" name="sampai" value="{{ request('sampai') }}">
+            <button type="submit" class="btn btn-sm btn-soft-success">
+                Export Excel
+            </button>
+        </form>
     </div>
 
     {{-- Tabel --}}

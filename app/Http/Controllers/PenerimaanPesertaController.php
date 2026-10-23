@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\StatusPendaftaranBerubah;
 use App\Models\PesertaPkl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PenerimaanPesertaController extends Controller
 {
@@ -62,17 +63,19 @@ class PenerimaanPesertaController extends Controller
      */
     public function terima($id)
     {
-        $peserta = PesertaPkl::findOrFail($id);
+        $affected = DB::table('tb_peserta_pkl')
+            ->where('id_peserta_pkl', $id)
+            ->where('status_pendaftaran', 'pending')
+            ->update(['status_pendaftaran' => 'diterima']);
 
-        // Cegah aksi ganda
-        if ($peserta->status_pendaftaran !== 'pending') {
+        if ($affected === 0) {
             sweetalert()->error('Status peserta sudah diproses sebelumnya.');
 
             return redirect()
                 ->route('penerimaan.index');
         }
 
-        $peserta->update(['status_pendaftaran' => 'diterima']);
+        $peserta = PesertaPkl::findOrFail($id);
 
         // Picu notifikasi otomatis (email + WhatsApp) lewat queue
         StatusPendaftaranBerubah::dispatch($peserta, 'diterima');
@@ -88,16 +91,19 @@ class PenerimaanPesertaController extends Controller
      */
     public function tolak($id)
     {
-        $peserta = PesertaPkl::findOrFail($id);
+        $affected = DB::table('tb_peserta_pkl')
+            ->where('id_peserta_pkl', $id)
+            ->where('status_pendaftaran', 'pending')
+            ->update(['status_pendaftaran' => 'ditolak']);
 
-        if ($peserta->status_pendaftaran !== 'pending') {
+        if ($affected === 0) {
             sweetalert()->error('Status peserta sudah diproses sebelumnya.');
 
             return redirect()
                 ->route('penerimaan.index');
         }
 
-        $peserta->update(['status_pendaftaran' => 'ditolak']);
+        $peserta = PesertaPkl::findOrFail($id);
 
         // Picu notifikasi otomatis (email + WhatsApp) lewat queue
         StatusPendaftaranBerubah::dispatch($peserta, 'ditolak');

@@ -6,6 +6,7 @@ use App\Http\Requests\UbahPasswordRequest;
 use App\Http\Requests\UbahUsernameRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class PengaturanController extends Controller
 {
@@ -26,10 +27,10 @@ class PengaturanController extends Controller
         $user = Auth::user();
 
         $user->update([
-            'name' => $request->username,
+            'name' => $request->name,
         ]);
 
-        sweetalert()->success('Username berhasil diubah menjadi "'.$request->username.'".');
+        sweetalert()->success('Username berhasil diubah menjadi "'.$request->name.'".');
 
         return redirect()
             ->route('pengaturan.index');
@@ -44,7 +45,7 @@ class PengaturanController extends Controller
         $user = Auth::user();
 
         $user->update([
-            'password' => $request->password_baru,
+            'password' => Hash::make($request->password_baru),
         ]);
 
         sweetalert()->success('Password berhasil diubah.');

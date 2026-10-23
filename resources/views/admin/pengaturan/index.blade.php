@@ -25,11 +25,11 @@
                         @method('PUT')
 
                         <div class="mb-3">
-                            <label for="username" class="form-label">Username Baru</label>
-                            <input type="text" class="form-control @error('username') is-invalid @enderror"
-                                id="username" name="username" value="{{ old('username', auth()->user()->name) }}"
+                            <label for="name" class="form-label">Username Baru</label>
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
+                                name="name" value="{{ old('name', auth()->user()->name) }}"
                                 placeholder="Masukkan username baru">
-                            @error('username')
+                            @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>

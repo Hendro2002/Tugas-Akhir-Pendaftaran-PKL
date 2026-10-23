@@ -16,6 +16,11 @@ class FotoController extends Controller
     {
         $peserta = PesertaPkl::findOrFail($id);
 
+        // Cegah path traversal: pastikan path selalu di bawah direktori foto_peserta
+        if (! str_starts_with($peserta->foto, 'foto_peserta/')) {
+            abort(404, 'File foto tidak ditemukan.');
+        }
+
         if (! Storage::disk('local')->exists($peserta->foto)) {
             abort(404, 'File foto tidak ditemukan.');
         }
@@ -23,6 +28,8 @@ class FotoController extends Controller
         $isi = Storage::disk('local')->get($peserta->foto);
         $mime = Storage::disk('local')->mimeType($peserta->foto);
 
-        return response($isi)->header('Content-Type', $mime);
+        return response($isi)
+            ->header('Content-Type', $mime)
+            ->header('Content-Disposition', 'inline');
     }
 }

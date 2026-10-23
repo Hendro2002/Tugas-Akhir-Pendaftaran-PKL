@@ -14,16 +14,16 @@ class UbahUsernameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => 'required|string|min:3|max:255',
+            'name' => 'required|string|min:3|max:255',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'username.required' => 'Username wajib diisi.',
-            'username.min' => 'Username minimal 3 karakter.',
-            'username.max' => 'Username maksimal 255 karakter.',
+            'name.required' => 'Username wajib diisi.',
+            'name.min' => 'Username minimal 3 karakter.',
+            'name.max' => 'Username maksimal 255 karakter.',
         ];
     }
 }

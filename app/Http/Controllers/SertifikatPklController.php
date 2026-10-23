@@ -164,8 +164,20 @@ class SertifikatPklController extends Controller
 
         $linkDownload = url('/sertifikat/'.$sertifikat->token);
 
-        $this->kirimEmail($sertifikat, $linkDownload);
-        $this->kirimWhatsapp($sertifikat, $linkDownload);
+        $emailOk = $this->kirimEmail($sertifikat, $linkDownload);
+        $waOk = $this->kirimWhatsapp($sertifikat, $linkDownload);
+
+        if (! $emailOk && ! $waOk) {
+            $sertifikat->update([
+                'tanggal_kirim' => now(),
+                'status_kirim' => 'gagal',
+            ]);
+
+            sweetalert()->error('Gagal mengirim sertifikat "'.$sertifikat->nama.'". Periksa koneksi email/WhatsApp.');
+
+            return redirect()
+                ->route('sertifikat.index');
+        }
 
         $sertifikat->update([
             'tanggal_kirim' => now(),
@@ -201,7 +213,7 @@ class SertifikatPklController extends Controller
     /**
      * Kirim email berisi link download sertifikat.
      */
-    private function kirimEmail(SertifikatPkl $sertifikat, string $linkDownload): void
+    private function kirimEmail(SertifikatPkl $sertifikat, string $linkDownload): bool
     {
         try {
             Mail::to($sertifikat->email)->send(new SertifikatTerkirim($sertifikat, $linkDownload));
@@ -210,19 +222,23 @@ class SertifikatPklController extends Controller
                 'sertifikat' => $sertifikat->nomor_sertifikat,
                 'email' => $sertifikat->email,
             ]);
+
+            return true;
         } catch (\Throwable $e) {
             Log::error('Gagal kirim email sertifikat', [
                 'sertifikat' => $sertifikat->nomor_sertifikat,
                 'email' => $sertifikat->email,
                 'error' => $e->getMessage(),
             ]);
+
+            return false;
         }
     }
 
     /**
      * Kirim WhatsApp berisi link download sertifikat via API Fonnte.
      */
-    private function kirimWhatsapp(SertifikatPkl $sertifikat, string $linkDownload): void
+    private function kirimWhatsapp(SertifikatPkl $sertifikat, string $linkDownload): bool
     {
         $nomor = $this->normalisasiNomorWa($sertifikat->telepon);
 
@@ -232,7 +248,7 @@ class SertifikatPklController extends Controller
                 'telepon' => $sertifikat->telepon,
             ]);
 
-            return;
+            return false;
         }
 
         $pesan = "Assalamu'alaikum, *{$sertifikat->nama}* 🎉\n\n"
@@ -253,12 +269,16 @@ class SertifikatPklController extends Controller
                 'sertifikat' => $sertifikat->nomor_sertifikat,
                 'nomor' => $nomor,
             ]);
+
+            return true;
         } catch (\Throwable $e) {
             Log::error('Gagal kirim WhatsApp sertifikat', [
                 'sertifikat' => $sertifikat->nomor_sertifikat,
                 'nomor' => $nomor,
                 'error' => $e->getMessage(),
             ]);
+
+            return false;
         }
     }
 
@@ -273,9 +293,15 @@ class SertifikatPklController extends Controller
 
         $nomor = preg_replace('/\D/', '', $telepon);
 
+        if (strlen($nomor) < 9) {
+            return null;
+        }
+
         if (str_starts_with($nomor, '0')) {
-            $nomor = '62'.substr($nomor, 1);
-        } elseif (str_starts_with($nomor, '8')) {
+            $nomor = substr($nomor, 1);
+        }
+
+        if (! str_starts_with($nomor, '62')) {
             $nomor = '62'.$nomor;
         }
 
