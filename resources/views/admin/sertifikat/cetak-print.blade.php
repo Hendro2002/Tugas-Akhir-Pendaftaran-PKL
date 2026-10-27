@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/webp">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <title>Elmuna | Cetak Sertifikat Bahasa Inggris</title>
+    <title>Elmuna_Sertifikat_PKL_{{ str_replace(' ', '_', $sertifikat->nama) }}</title>
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
         /* Halaman cetak mandiri siswa: A4 landscape, tanpa margin browser. */
