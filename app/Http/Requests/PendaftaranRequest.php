@@ -27,7 +27,7 @@ class PendaftaranRequest extends FormRequest
             'foto' => 'required|image|mimes:jpg,jpeg,png|max:2048',
             'jenis_kelamin' => 'required|in:L,P',
             'tempat_lahir' => 'required|string|max:255',
-            'tanggal_lahir' => 'required|date|before:today',
+            'tanggal_lahir' => 'required|date_format:d/m/Y|before:today',
             'agama' => 'required|string|max:50',
             'alamat' => 'required|string',
             'kecamatan' => 'required|string|max:255',

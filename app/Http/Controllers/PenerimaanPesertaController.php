@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Events\StatusPendaftaranBerubah;
 use App\Models\PesertaPkl;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class PenerimaanPesertaController extends Controller
 {
@@ -63,21 +62,20 @@ class PenerimaanPesertaController extends Controller
      */
     public function terima($id)
     {
-        $affected = DB::table('tb_peserta_pkl')
-            ->where('id_peserta_pkl', $id)
+        $peserta = PesertaPkl::where('id_peserta_pkl', $id)
             ->where('status_pendaftaran', 'pending')
-            ->update(['status_pendaftaran' => 'diterima']);
+            ->first();
 
-        if ($affected === 0) {
+        if (! $peserta) {
             sweetalert()->error('Status peserta sudah diproses sebelumnya.');
 
             return redirect()
                 ->route('penerimaan.index');
         }
 
-        $peserta = PesertaPkl::findOrFail($id);
+        $peserta->update(['status_pendaftaran' => 'diterima']);
 
-        // Picu notifikasi otomatis (email + WhatsApp) lewat queue
+        // Picu notifikasi otomatis (email + WhatsApp) sekali saja — sync atau queue tergantung env
         StatusPendaftaranBerubah::dispatch($peserta, 'diterima');
 
         sweetalert()->success('Peserta "'.$peserta->nama.'" berhasil diterima.');
@@ -91,21 +89,20 @@ class PenerimaanPesertaController extends Controller
      */
     public function tolak($id)
     {
-        $affected = DB::table('tb_peserta_pkl')
-            ->where('id_peserta_pkl', $id)
+        $peserta = PesertaPkl::where('id_peserta_pkl', $id)
             ->where('status_pendaftaran', 'pending')
-            ->update(['status_pendaftaran' => 'ditolak']);
+            ->first();
 
-        if ($affected === 0) {
+        if (! $peserta) {
             sweetalert()->error('Status peserta sudah diproses sebelumnya.');
 
             return redirect()
                 ->route('penerimaan.index');
         }
 
-        $peserta = PesertaPkl::findOrFail($id);
+        $peserta->update(['status_pendaftaran' => 'ditolak']);
 
-        // Picu notifikasi otomatis (email + WhatsApp) lewat queue
+        // Picu notifikasi otomatis (email + WhatsApp) sekali saja — sync atau queue tergantung env
         StatusPendaftaranBerubah::dispatch($peserta, 'ditolak');
 
         sweetalert()->success('Peserta "'.$peserta->nama.'" ditolak.');

@@ -27,7 +27,7 @@ class PesertaPklUpdateRequest extends FormRequest
             'nama' => 'required|string|max:255',
             'jenis_kelamin' => 'required|in:L,P',
             'tempat_lahir' => 'required|string|max:255',
-            'tanggal_lahir' => 'required|date|before:today',
+            'tanggal_lahir' => 'required|date_format:d/m/Y|before:today',
             'agama' => 'required|string|max:50',
             'alamat' => 'required|string',
             'kecamatan' => 'required|string|max:255',
@@ -47,8 +47,8 @@ class PesertaPklUpdateRequest extends FormRequest
             // Data PKL
             // Tanggal PKL opsional saat edit. Wajib diisi terpisah saat
             // admin menekan tombol "Kirim Jadwal" (lihat DataPesertaController).
-            'tanggal_mulai_pkl' => 'nullable|date',
-            'tanggal_selesai_pkl' => 'nullable|date|after_or_equal:tanggal_mulai_pkl',
+            'tanggal_mulai_pkl' => 'nullable|date_format:d/m/Y',
+            'tanggal_selesai_pkl' => 'nullable|date_format:d/m/Y|after_or_equal:tanggal_mulai_pkl',
             'status_pkl' => 'required|in:belum_mulai,berlangsung,selesai',
         ];
     }

@@ -26,9 +26,10 @@ class KirimNotifikasiPeserta implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
-     * Jumlah percobaan ulang kalau pengiriman gagal.
+     * Cegah retry ganda: notifikasi hanya dikirim sekali.
+     * Jika gagal, cukup lihat log; ulangi manual lewat tombol kirim ulang.
      */
-    public int $tries = 3;
+    public int $tries = 1;
 
     public function __construct(public PesertaPkl $peserta, public string $statusBaru) {}
 

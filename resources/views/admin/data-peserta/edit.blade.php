@@ -110,9 +110,10 @@
                     <div class="col-md-6">
                         <label for="tanggal_lahir" class="form-label">Tanggal Lahir <span
                                 style="color:#F47B20;">*</span></label>
-                        <input type="date" class="form-control @error('tanggal_lahir') is-invalid @enderror"
+                        <input type="text" class="form-control @error('tanggal_lahir') is-invalid @enderror"
                             id="tanggal_lahir" name="tanggal_lahir"
-                            value="{{ old('tanggal_lahir', $peserta->tanggal_lahir?->format('Y-m-d')) }}">
+                            placeholder="dd/mm/yyyy" maxlength="10"
+                            value="{{ old('tanggal_lahir', $peserta->tanggal_lahir?->format('d/m/Y')) }}">
                         @error('tanggal_lahir')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -249,9 +250,10 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label for="tanggal_mulai_pkl" class="form-label">Tanggal Mulai PKL</label>
-                        <input type="date" class="form-control @error('tanggal_mulai_pkl') is-invalid @enderror"
+                        <input type="text" class="form-control @error('tanggal_mulai_pkl') is-invalid @enderror"
                             id="tanggal_mulai_pkl" name="tanggal_mulai_pkl"
-                            value="{{ old('tanggal_mulai_pkl', $peserta->tanggal_mulai_pkl?->format('Y-m-d')) }}">
+                            placeholder="dd/mm/yyyy" maxlength="10"
+                            value="{{ old('tanggal_mulai_pkl', $peserta->tanggal_mulai_pkl?->format('d/m/Y')) }}">
                         @error('tanggal_mulai_pkl')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -260,9 +262,10 @@
 
                     <div class="col-md-4">
                         <label for="tanggal_selesai_pkl" class="form-label">Tanggal Selesai PKL</label>
-                        <input type="date" class="form-control @error('tanggal_selesai_pkl') is-invalid @enderror"
+                        <input type="text" class="form-control @error('tanggal_selesai_pkl') is-invalid @enderror"
                             id="tanggal_selesai_pkl" name="tanggal_selesai_pkl"
-                            value="{{ old('tanggal_selesai_pkl', $peserta->tanggal_selesai_pkl?->format('Y-m-d')) }}">
+                            placeholder="dd/mm/yyyy" maxlength="10"
+                            value="{{ old('tanggal_selesai_pkl', $peserta->tanggal_selesai_pkl?->format('d/m/Y')) }}">
                         @error('tanggal_selesai_pkl')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

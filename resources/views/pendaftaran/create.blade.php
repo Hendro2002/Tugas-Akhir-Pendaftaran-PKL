@@ -266,10 +266,26 @@
                                     <div class="col-md-6">
                                         <label for="tanggal_lahir" class="form-label">Tanggal Lahir <span
                                                 style="color:var(--orange);">*</span></label>
-                                        <input type="date"
+                                        <input type="text"
                                             class="form-control @error('tanggal_lahir') is-invalid @enderror"
                                             id="tanggal_lahir" name="tanggal_lahir"
-                                            value="{{ old('tanggal_lahir') }}">
+                                            placeholder="dd/mm/yyyy"
+                                            value="{{ old('tanggal_lahir') }}"
+                                            maxlength="10">
+                                        @push('scripts')
+                                            <script>
+                                                // Format dd/mm/yyyy: otomatis pindah slash, blokir karakter non-digit
+                                                (function () {
+                                                    const el = document.getElementById('tanggal_lahir');
+                                                    el.addEventListener('input', function (e) {
+                                                        let v = e.target.value.replace(/\D/g, '');
+                                                        if (v.length >= 3) v = v.slice(0, 2) + '/' + (v.slice(2));
+                                                        if (v.length >= 6) v = v.slice(0, 2) + '/' + v.slice(3, 5) + '/' + v.slice(6, 10);
+                                                        e.target.value = v.slice(0, 10);
+                                                    });
+                                                })();
+                                            </script>
+                                        @endpush
                                         @error('tanggal_lahir')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
