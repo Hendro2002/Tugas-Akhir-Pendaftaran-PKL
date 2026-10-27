@@ -11,6 +11,16 @@
     <title>Elmuna | Cetak Sertifikat Bahasa Inggris</title>
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
+        /* Halaman cetak mandiri siswa: A4 landscape, tanpa margin browser. */
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        body {
+            margin: 0;
+        }
+
         /* CSS untuk background gambar */
         .background-custom {
             background-image: url("{{ asset('img/sertifikat.webp') }}");
@@ -85,6 +95,17 @@
             .background-custom {
                 -webkit-print-color-adjust: exact;
                 color-adjust: exact;
+            }
+
+            /* Bootstrap .row pakai margin negatif, membuat isi melebar melewati
+               297mm dan memunculkan halaman kosong. Padding container-fluid
+               juga menambah 12px. Keduanya dimatikan saat print. */
+            .background-custom {
+                padding: 0 !important;
+            }
+
+            .background-custom .row {
+                margin: 0 !important;
             }
         }
 

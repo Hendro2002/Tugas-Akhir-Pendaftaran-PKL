@@ -57,16 +57,24 @@
                     <h5 class="mb-0">Sertifikat PKL — {{ $sertifikat->nama }}</h5>
                     <small class="text-white-50">No. {{ $sertifikat->nomor_sertifikat }}</small>
                 </div>
-                <button type="button" class="btn btn-cetak" onclick="window.print()">
+                <button type="button" class="btn btn-cetak" onclick="cetakSertifikat()">
                     🖨️ Cetak Sertifikat
                 </button>
             </div>
             <div class="p-3">
-                <iframe src="{{ route('sertifikat.publik-cetak', $sertifikat->token) }}" class="iframe-sertifikat"
-                    title="Sertifikat PKL"></iframe>
+                <iframe id="frame-sertifikat" src="{{ route('sertifikat.publik-cetak', $sertifikat->token) }}"
+                    class="iframe-sertifikat" title="Sertifikat PKL"></iframe>
             </div>
         </div>
     </div>
+
+    <script>
+        // Cetak isi iframe (dokumen sertifikat), bukan halaman pembungkus,
+        // agar aturan @page A4 landscape di dokumen cetak benar-benar dipakai.
+        function cetakSertifikat() {
+            document.getElementById('frame-sertifikat').contentWindow.print();
+        }
+    </script>
 </body>
 
 </html>

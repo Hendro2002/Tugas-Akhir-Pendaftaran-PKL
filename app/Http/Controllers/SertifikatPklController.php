@@ -162,7 +162,8 @@ class SertifikatPklController extends Controller
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
 
-        $linkDownload = url('/sertifikat/'.$sertifikat->token);
+        // Link langsung ke halaman cetak (A4 landscape, auto-print) agar siswa bisa cetak mandiri.
+        $linkDownload = url('/sertifikat/'.$sertifikat->token.'/cetak');
 
         $emailOk = $this->kirimEmail($sertifikat, $linkDownload);
         $waOk = $this->kirimWhatsapp($sertifikat, $linkDownload);

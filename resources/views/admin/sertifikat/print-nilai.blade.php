@@ -11,6 +11,16 @@
     <title>Elmuna | Cetak Nilai PKL {{ $sertifikat->nama }}</title>
     <link rel="stylesheet" href="{{ url('/bootstrap-5.1.3-dist/css/bootstrap.min.css') }}" />
     <style>
+        /* Halaman cetak: A4 landscape, tanpa margin browser. */
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        body {
+            margin: 0;
+        }
+
         /* CSS untuk background gambar */
         .background-custom-2 {
             /* background-image: url("/sertifikat.jpg"); */
