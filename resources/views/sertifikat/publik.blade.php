@@ -57,10 +57,6 @@
                     <h5 class="mb-0">Sertifikat PKL — {{ $sertifikat->nama }}</h5>
                     <small class="text-white-50">No. {{ $sertifikat->nomor_sertifikat }}</small>
                 </div>
-                <a href="{{ route('sertifikat.publik-download', $sertifikat->token) }}"
-                    class="btn btn-cetak">
-                    📥 Download PDF
-                </a>
                 <button type="button" class="btn btn-cetak" onclick="window.print()">
                     🖨️ Cetak Sertifikat
                 </button>

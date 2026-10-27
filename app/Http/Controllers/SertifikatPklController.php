@@ -6,7 +6,6 @@ use App\Http\Requests\SertifikatRequest;
 use App\Mail\SertifikatTerkirim;
 use App\Models\PesertaPkl;
 use App\Models\SertifikatPkl;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -209,32 +208,6 @@ class SertifikatPklController extends Controller
         $sertifikat = SertifikatPkl::where('token', $token)->firstOrFail();
 
         return view('admin.sertifikat.cetak-print', compact('sertifikat'));
-    }
-
-    /**
-     * Download langsung PDF sertifikat (landscape, A4, margin none).
-     * Memakai dompdf — gambar background terjaga, tetap 2 halaman.
-     */
-    public function publikDownload($token)
-    {
-        $sertifikat = SertifikatPkl::where('token', $token)->firstOrFail();
-
-        $pdf = Pdf::loadView('admin.sertifikat.cetak-print', compact('sertifikat'))
-            ->setPaper('A4', 'portrait')
-            ->setOptions([
-                'defaultFont' => 'Arial',
-                'isRemoteEnabled' => true,
-                'isHtml5ParserEnabled' => true,
-                'margin' => 0,
-                'margin_left' => 0,
-                'margin_right' => 0,
-                'margin_top' => 0,
-                'margin_bottom' => 0,
-                'margin_header' => 0,
-                'margin_footer' => 0,
-            ]);
-
-        return $pdf->stream('sertifikat-'.$sertifikat->nomor_sertifikat.'.pdf', ['Attachment' => 1]);
     }
 
     /**

@@ -25,8 +25,6 @@ Route::get('/sertifikat/{token}', [SertifikatPklController::class, 'publik'])
     ->name('sertifikat.publik');
 Route::get('/sertifikat/{token}/cetak', [SertifikatPklController::class, 'publikCetak'])
     ->name('sertifikat.publik-cetak');
-Route::get('/sertifikat/{token}/download', [SertifikatPklController::class, 'publikDownload'])
-    ->name('sertifikat.publik-download');
 
 // ===== Route autentikasi admin =====
 Route::middleware('guest')->group(function () {
