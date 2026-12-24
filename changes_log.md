@@ -1,5 +1,18 @@
 # Changes Log
 
+## 2026-12-24 23:04 WIB
+
+- Memperbaiki error Blade pada halaman edit profil peserta dengan memisahkan directive `@endif` dan `@if` yang sebelumnya menempel.
+- Memindahkan validasi logbook ke modal; instruktur dapat memilih diterima/ditolak, mengisi catatan, lalu menyimpan tanpa input langsung di tabel.
+- Tombol validasi berubah menjadi **Edit** setelah divalidasi; modal menampilkan keputusan dan catatan sebelumnya.
+- Menambahkan pencarian logbook berdasarkan nama peserta, termasuk mempertahankan query saat pagination.
+- Menambahkan kolom status validasi baca-saja untuk membedakan logbook yang sudah dan belum divalidasi; tidak menambah kolom database.
+- Menghapus input waktu saat peserta mengirim logbook; waktu kegiatan ditetapkan dari timestamp server.
+- Menyelaraskan tampilan dashboard peserta dan instruktur dengan dashboard admin serta menampilkan notifikasi sesuai pola proyek.
+- Menambahkan halaman sertifikat peserta setelah sertifikat berhasil dikirim. Peserta dapat melihat dan mencetak/mengunduh sertifikat miliknya, tanpa akses edit.
+- Menambahkan tes fitur untuk waktu logbook server dan akses sertifikat peserta.
+- Verifikasi: Blade berhasil dikompilasi; seluruh tes lulus (6 tes, 13 assertions) di lingkungan pengguna.
+
 ## 2026-12-24 21:52:32 WIB
 
 - Menambahkan autentikasi siswa terpisah dari admin/instruktur. Kredensial siswa disimpan dan diverifikasi langsung melalui `tb_peserta_pkl`, tanpa menggabungkan akun dengan tabel `users`.

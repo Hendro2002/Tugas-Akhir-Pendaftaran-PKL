@@ -52,6 +52,8 @@ Route::middleware('auth:peserta')->prefix('peserta')->name('peserta.')->group(fu
     Route::put('/profil', [PesertaPortalController::class, 'update'])->name('profil.update');
     Route::get('/logbook', [PesertaPortalController::class, 'logbooks'])->name('logbook');
     Route::post('/logbook', [PesertaPortalController::class, 'storeLogbook'])->name('logbook.store');
+    Route::get('/sertifikat', [PesertaPortalController::class, 'sertifikat'])->name('sertifikat');
+    Route::get('/sertifikat/cetak', [PesertaPortalController::class, 'cetakSertifikat'])->name('sertifikat.cetak');
 });
 
 Route::prefix('instruktur')->middleware(['auth:web', 'role:instruktur'])->name('instruktur.')->group(function () {

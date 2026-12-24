@@ -7,10 +7,13 @@ use Illuminate\Http\Request;
 
 class LogbookValidasiController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $logbooks = LogbookHarian::with('peserta')->latest('waktu_kegiatan')->paginate(25);
-        return view('admin.logbook.index', compact('logbooks'));
+        $search = trim((string) $request->query('search', ''));
+        $logbooks = LogbookHarian::with('peserta')
+            ->when($search !== '', fn ($query) => $query->whereHas('peserta', fn ($peserta) => $peserta->where('nama', 'like', "%{$search}%")))
+            ->latest('waktu_kegiatan')->paginate(25)->withQueryString();
+        return view('admin.logbook.index', compact('logbooks', 'search'));
     }
 
     public function validateLogbook(Request $request, LogbookHarian $logbook)

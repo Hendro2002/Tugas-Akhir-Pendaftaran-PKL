@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LogbookHarian;
 use App\Models\PesertaPkl;
+use App\Models\SertifikatPkl;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -58,8 +59,30 @@ class PesertaPortalController extends Controller
     {
         $peserta = $this->peserta();
         abort_unless($peserta->status_pendaftaran === 'diterima', 403);
-        $data = $request->validate(['kegiatan' => 'required|string|max:5000', 'waktu_kegiatan' => 'required|date']);
-        LogbookHarian::create($data + ['peserta_id' => $peserta->id_peserta_pkl]);
+        $data = $request->validate(['kegiatan' => 'required|string|max:5000']);
+        LogbookHarian::create($data + ['peserta_id' => $peserta->id_peserta_pkl, 'waktu_kegiatan' => now()]);
         return back()->with('success', 'Logbook berhasil ditambahkan.');
+    }
+
+    public function sertifikat()
+    {
+        $peserta = $this->peserta();
+        $sertifikat = SertifikatPkl::where('nis', $peserta->nis)
+            ->where('status_kirim', 'terkirim')
+            ->firstOrFail();
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap dicetak.');
+
+        return view('peserta.sertifikat', compact('sertifikat'));
+    }
+
+    public function cetakSertifikat()
+    {
+        $peserta = $this->peserta();
+        $sertifikat = SertifikatPkl::where('nis', $peserta->nis)
+            ->where('status_kirim', 'terkirim')
+            ->firstOrFail();
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap dicetak.');
+
+        return view('admin.sertifikat.cetak-print', compact('sertifikat'));
     }
 }
