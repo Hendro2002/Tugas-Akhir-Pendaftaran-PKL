@@ -1,4 +1,4 @@
-@extends(Auth::user()->hasRole('instruktur') ? 'layouts.instruktur' : 'layouts.admin')
+@extends(Auth::user()->hasRole('instruktur') ? 'layouts.portal' : 'layouts.admin')
 
 @section('title', 'Edit Sertifikat')
 

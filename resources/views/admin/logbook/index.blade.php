@@ -1,4 +1,4 @@
-@extends(Auth::user()->hasRole('instruktur') ? 'layouts.instruktur' : 'layouts.admin')
+@extends(Auth::user()->hasRole('instruktur') ? 'layouts.portal' : 'layouts.admin')
 @section('title', 'Validasi Logbook')
 @section('content')
     <h1 class="page-title">
@@ -13,7 +13,7 @@
         <div class="input-group"><input id="search" name="search" value="{{ $search }}" class="form-control"
                 placeholder="Nama peserta"><button class="btn btn-outline-primary">Cari</button></div>
     </form>
-    <div class="table-responsive">
+    <div class="card card-soft"><div class="card-body p-0"><div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
@@ -39,7 +39,7 @@
                         <td><span
                                 class="badge text-bg-{{ $item->status === 'menunggu' ? 'warning' : 'success' }}">{{ $item->status === 'menunggu' ? 'Belum divalidasi' : 'Sudah divalidasi' }}</span>
                         </td>
-                        <td><button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                            <td><button class="btn btn-sm btn-brand" data-bs-toggle="modal"
                                 data-bs-target="#validasi-{{ $item->id }}">{{ $item->status === 'menunggu' ? 'Validasi' : 'Edit' }}</button>
                             <div class="modal fade" id="validasi-{{ $item->id }}" tabindex="-1"
                                 aria-labelledby="label-{{ $item->id }}" aria-hidden="true">
@@ -78,5 +78,5 @@
                 @endforelse
             </tbody>
         </table>
-    </div>{{ $logbooks->links() }}
+    </div></div></div><div class="mt-3">{{ $logbooks->links() }}</div>
 @endsection

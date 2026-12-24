@@ -36,9 +36,9 @@ class SertifikatRequest extends FormRequest
             'tanggal_selesai_pkl' => 'required|date|after_or_equal:tanggal_mulai_pkl',
             'tanggal_terbit' => 'required|date',
 
-            // Mata pelajaran & hasil: wajib minimal 1, sisanya opsional
-            'mata_pelajaran1' => 'required|string|max:100',
-            'hasil1' => 'required|numeric',
+            // Nilai diisi instruktur setelah sertifikat dibuat; setiap pasangan harus lengkap.
+            'mata_pelajaran1' => 'nullable|required_with:hasil1|string|max:100',
+            'hasil1' => 'nullable|required_with:mata_pelajaran1|numeric',
             'mata_pelajaran2' => 'nullable|required_with:hasil2|string|max:100',
             'hasil2' => 'nullable|required_with:mata_pelajaran2|numeric',
             'mata_pelajaran3' => 'nullable|required_with:hasil3|string|max:100',
@@ -75,8 +75,16 @@ class SertifikatRequest extends FormRequest
             'tanggal_terbit.required' => 'Tanggal terbit wajib diisi.',
             'tanggal_terbit.date' => 'Format tanggal terbit tidak valid.',
 
-            'mata_pelajaran1.required' => 'Mata pelajaran 1 wajib diisi.',
-            'hasil1.required' => 'Nilai 1 wajib diisi.',
+            'mata_pelajaran1.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'hasil1.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'mata_pelajaran2.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'hasil2.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'mata_pelajaran3.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'hasil3.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'mata_pelajaran4.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'hasil4.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'mata_pelajaran5.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
+            'hasil5.required_with' => 'Isi mata pelajaran dan nilai secara berpasangan.',
             'hasil1.numeric' => 'Nilai harus berupa angka.',
             'hasil2.numeric' => 'Nilai harus berupa angka.',
             'hasil3.numeric' => 'Nilai harus berupa angka.',

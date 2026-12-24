@@ -1,3 +1,27 @@
-@extends('layouts.instruktur')
-@section('title', 'Sertifikat')
-@section('content')<h1>Sertifikat Peserta</h1>@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif<h2 class="h5 mt-4">Peserta tanpa sertifikat</h2><div class="table-responsive"><table class="table bg-white"><thead><tr><th>Nama</th><th>NIS</th><th>Sekolah</th><th></th></tr></thead><tbody>@forelse($tersedia as $peserta)<tr><td>{{ $peserta->nama }}</td><td>{{ $peserta->nis }}</td><td>{{ $peserta->asal_sekolah }}</td><td><a class="btn btn-sm btn-primary" href="{{ route('instruktur.sertifikat.create', $peserta->id_peserta_pkl) }}">Buat & isi sertifikat</a></td></tr>@empty<tr><td colspan="4">Tidak ada peserta diterima tanpa sertifikat.</td></tr>@endforelse</tbody></table></div><h2 class="h5 mt-4">Sertifikat</h2><div class="table-responsive"><table class="table bg-white"><thead><tr><th>Nama</th><th>Nomor</th><th>Verifikasi</th><th>Aksi</th></tr></thead><tbody>@forelse($sertifikat as $item)<tr><td>{{ $item->nama }}</td><td>{{ $item->nomor_sertifikat }}</td><td>{{ $item->siap_cetak ? 'Siap cetak' : 'Belum dapat dicetak' }}</td><td><a class="btn btn-sm btn-primary" href="{{ route('instruktur.sertifikat.edit', $item->id) }}">Isi nilai & mapel</a></td></tr>@empty<tr><td colspan="4">Belum ada sertifikat.</td></tr>@endforelse</tbody></table></div>{{ $sertifikat->links() }}@endsection
+@extends('layouts.portal')
+
+@section('title', 'Isi Nilai Sertifikat')
+
+@section('content')
+    <div class="mb-4"><h1 class="page-title h3 mb-1">Isi Nilai Sertifikat</h1><p class="page-sub">Lengkapi mata pelajaran dan nilai sebelum sertifikat dicetak.</p></div>
+    <div class="card card-soft mb-4"><div class="card-body p-0"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0"><thead><tr><th class="ps-4">Peserta</th><th>NIS</th><th>Asal Sekolah</th><th class="pe-4">Aksi</th></tr></thead><tbody>
+            @forelse ($tersedia as $peserta)
+                <tr><td class="ps-4">{{ $peserta->nama }}</td><td>{{ $peserta->nis }}</td><td>{{ $peserta->asal_sekolah }}</td><td class="pe-4"><a class="btn btn-brand btn-sm" href="{{ route('instruktur.sertifikat.create', $peserta->id_peserta_pkl) }}">Buat Sertifikat</a></td></tr>
+            @empty
+                <tr><td colspan="4" class="py-4 text-center text-secondary">Tidak ada peserta diterima tanpa sertifikat.</td></tr>
+            @endforelse
+        </tbody></table>
+    </div></div></div>
+    <h2 class="h5 page-title mb-3">Sertifikat Terdaftar</h2>
+    <div class="card card-soft"><div class="card-body p-0"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0"><thead><tr><th class="ps-4">Peserta</th><th>Nomor</th><th>Verifikasi</th><th class="pe-4">Aksi</th></tr></thead><tbody>
+            @forelse ($sertifikat as $item)
+                <tr><td class="ps-4">{{ $item->nama }}</td><td>{{ $item->nomor_sertifikat }}</td><td><span class="badge {{ $item->siap_cetak ? 'text-bg-success' : 'text-bg-warning' }}">{{ $item->siap_cetak ? 'Siap cetak' : 'Belum dapat dicetak' }}</span></td><td class="pe-4"><a class="btn btn-outline-primary btn-sm" href="{{ route('instruktur.sertifikat.edit', $item->id) }}">Isi Nilai & Mapel</a></td></tr>
+            @empty
+                <tr><td colspan="4" class="py-4 text-center text-secondary">Belum ada sertifikat.</td></tr>
+            @endforelse
+        </tbody></table>
+    </div></div></div>
+    <div class="mt-3">{{ $sertifikat->links() }}</div>
+@endsection

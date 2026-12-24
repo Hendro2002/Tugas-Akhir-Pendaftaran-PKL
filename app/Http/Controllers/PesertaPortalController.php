@@ -69,8 +69,10 @@ class PesertaPortalController extends Controller
         $peserta = $this->peserta();
         $sertifikat = SertifikatPkl::where('nis', $peserta->nis)
             ->where('status_kirim', 'terkirim')
-            ->firstOrFail();
-        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap dicetak.');
+            ->first();
+        if ($sertifikat && ! $sertifikat->siap_cetak) {
+            $sertifikat = null;
+        }
 
         return view('peserta.sertifikat', compact('sertifikat'));
     }

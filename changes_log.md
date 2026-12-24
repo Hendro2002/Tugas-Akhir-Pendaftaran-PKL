@@ -1,5 +1,14 @@
 # Changes Log
 
+## 2026-12-24 23:54:10 WIB
+
+- Menghapus kewajiban nilai dan mata pelajaran saat sertifikat dibuat; bila salah satunya diisi, pasangannya wajib lengkap. Instruktur tetap wajib mengisi pasangan nilai pertama saat mengedit.
+- Menyatukan tampilan peserta dan instruktur dalam layout responsif dengan sidebar. Menu peserta berisi logbook, sertifikat, edit data diri, dan keluar; menu instruktur berisi logbook, isi nilai sertifikat, dan keluar.
+- Menambahkan dashboard instruktur dengan ringkasan logbook menunggu validasi; merapikan tampilan logbook dan halaman sertifikat peserta/instruktur.
+- Memperbaiki redirect autentikasi agar rute peserta menuju login peserta dan peserta yang sudah login tetap di portal peserta.
+- Halaman sertifikat peserta kini menampilkan status belum tersedia bila sertifikat belum siap.
+- Verifikasi: 5 tes terkait lulus (14 assertions) dan Blade berhasil dikompilasi. Tes fitur penuh terkendala driver PDO MySQL yang tidak tersedia.
+
 ## 2026-12-24 23:04 WIB
 
 - Memperbaiki error Blade pada halaman edit profil peserta dengan memisahkan directive `@endif` dan `@if` yang sebelumnya menempel.

@@ -20,4 +20,17 @@ class AuthSeparationTest extends TestCase
         $peserta = new PesertaPkl(['password' => 'sandi-uji']);
         self::assertTrue(Hash::check('sandi-uji', $peserta->getAuthPassword()));
     }
+
+    public function test_unauthenticated_participant_route_redirects_to_participant_login(): void
+    {
+        $this->get(route('peserta.dashboard'))
+            ->assertRedirect(route('login.siswa'));
+    }
+
+    public function test_authenticated_participant_stays_in_participant_portal_from_login_link(): void
+    {
+        $this->actingAs(new PesertaPkl(), 'peserta')
+            ->get(route('login.siswa'))
+            ->assertRedirect(route('peserta.dashboard'));
+    }
 }

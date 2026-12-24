@@ -10,6 +10,7 @@ use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PenerimaanPesertaController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\SertifikatPklController;
+use App\Models\LogbookHarian;
 use App\Models\PesertaPkl;
 use App\Models\SertifikatPkl;
 use Illuminate\Support\Facades\Route;
@@ -57,7 +58,9 @@ Route::middleware('auth:peserta')->prefix('peserta')->name('peserta.')->group(fu
 });
 
 Route::prefix('instruktur')->middleware(['auth:web', 'role:instruktur'])->name('instruktur.')->group(function () {
-    Route::get('/dashboard', fn () => redirect()->route('instruktur.logbook.index'))->name('dashboard');
+    Route::get('/dashboard', fn () => view('instruktur.dashboard', [
+        'totalLogbookMenunggu' => LogbookHarian::where('status', 'menunggu')->count(),
+    ]))->name('dashboard');
     Route::get('/logbook', [LogbookValidasiController::class, 'index'])->name('logbook.index');
     Route::patch('/logbook/{logbook}', [LogbookValidasiController::class, 'validateLogbook'])->name('logbook.validasi');
     Route::get('/sertifikat', [SertifikatPklController::class, 'index'])->name('sertifikat.index');

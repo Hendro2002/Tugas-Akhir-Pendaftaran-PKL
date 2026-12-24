@@ -1,4 +1,4 @@
-@extends(Auth::user()->hasRole('instruktur') ? 'layouts.instruktur' : 'layouts.admin')
+@extends(Auth::user()->hasRole('instruktur') ? 'layouts.portal' : 'layouts.admin')
 
 @section('title', 'Buat Sertifikat')
 
@@ -7,7 +7,7 @@
         <div>
             <h3 class="page-title">Buat Sertifikat</h3>
             <p class="page-sub">
-                Data peserta terisi otomatis. Lengkapi nomor sertifikat, mata pelajaran, dan nilai.
+                Data peserta terisi otomatis. Mata pelajaran dan nilai dapat diisi instruktur setelah sertifikat dibuat.
             </p>
         </div>
         <a href="{{ Auth::user()->hasRole('instruktur') ? route('instruktur.sertifikat.index') : route('data-peserta.index') }}" class="btn btn-outline-navy btn-sm">
@@ -121,7 +121,7 @@
 
                 <strong style="color:#123B63; font-size:.9rem;">Mata Pelajaran &amp; Nilai</strong>
                 <span class="text-muted" style="font-size:.8rem;">
-                    (wajib minimal 1, keterangan nilai terisi otomatis)
+                    (opsional saat pembuatan; setiap mata pelajaran dan nilai harus diisi berpasangan)
                 </span>
                 <div class="table-responsive mt-2">
                     <table class="table table-bordered align-middle">
@@ -141,16 +141,16 @@
                                         <input type="text" name="mata_pelajaran{{ $i }}"
                                             value="{{ old('mata_pelajaran' . $i) }}"
                                             class="form-control form-control-sm @error('mata_pelajaran' . $i) is-invalid @enderror"
-                                            placeholder="{{ $i === 1 ? 'Wajib diisi' : 'Opsional' }}">
+                                            placeholder="Opsional">
                                         @error('mata_pelajaran' . $i)
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </td>
                                     <td>
                                         <input type="number" name="hasil{{ $i }}" min="0"
-                                            max="100" step="1" value="{{ old('hasil' . $i) }}"
+                                            max="100" step="any" value="{{ old('hasil' . $i) }}"
                                             class="form-control form-control-sm @error('hasil' . $i) is-invalid @enderror"
-                                            placeholder="{{ $i === 1 ? 'Wajib diisi' : 'Opsional' }}">
+                                            placeholder="Opsional">
                                         @error('hasil' . $i)
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
