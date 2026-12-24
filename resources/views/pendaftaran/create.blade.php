@@ -180,6 +180,21 @@
                         <form method="POST" action="{{ route('pendaftaran.store') }}" enctype="multipart/form-data">
                             @csrf
 
+                            <fieldset class="mb-5">
+                                <legend>Akun Peserta</legend>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="password" class="form-label">Password (minimal 8 karakter) *</label>
+                                        <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
+                                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="password_confirmation" class="form-label">Konfirmasi Password *</label>
+                                        <input id="password_confirmation" type="password" name="password_confirmation" class="form-control" required>
+                                    </div>
+                                </div>
+                            </fieldset>
+
                             {{-- ===== DATA DIRI ===== --}}
                             <fieldset class="mb-5">
                                 <legend>Data Diri</legend>

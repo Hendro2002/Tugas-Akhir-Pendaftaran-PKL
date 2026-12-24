@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PesertaPkl extends Model
+class PesertaPkl extends Authenticatable
 {
     use SoftDeletes;
 
@@ -13,8 +13,11 @@ class PesertaPkl extends Model
 
     protected $primaryKey = 'id_peserta_pkl';
 
+    protected $hidden = ['password'];
+
     protected $fillable = [
         'nik',
+        'password',
         'nis',
         'nama',
         'foto',
@@ -41,6 +44,7 @@ class PesertaPkl extends Model
     protected function casts(): array
     {
         return [
+            'password' => 'hashed',
             'tanggal_lahir' => 'date',
             'tanggal_mulai_pkl' => 'date',
             'tanggal_selesai_pkl' => 'date',

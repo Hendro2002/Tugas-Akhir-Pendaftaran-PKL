@@ -35,6 +35,18 @@ class SertifikatPkl extends Model
         'token',
     ];
 
+    public function getSiapCetakAttribute(): bool
+    {
+        for ($index = 1; $index <= 5; $index++) {
+            $mapel = $this->{'mata_pelajaran'.$index};
+            $nilai = $this->{'hasil'.$index};
+            if ((filled($mapel) xor filled($nilai)) || ($index === 1 && (! filled($mapel) || ! filled($nilai)))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     protected function casts(): array
     {
         return [

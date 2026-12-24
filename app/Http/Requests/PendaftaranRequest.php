@@ -34,7 +34,8 @@ class PendaftaranRequest extends FormRequest
             'kabupaten' => 'required|string|max:255',
             'kode_pos' => 'required|digits:5',
             'telepon' => 'required|string|max:20',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email|max:255|unique:tb_peserta_pkl,email',
+            'password' => 'required|string|min:8|confirmed',
 
             // Data orang tua
             'nama_ayah' => 'required|string|max:255',

@@ -256,7 +256,8 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="btn btn-orange btn-sm">Dashboard</a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-navy btn-sm">Login Admin</a>
+                    <a href="{{ route('login.siswa') }}" class="btn btn-outline-navy btn-sm">Login Siswa</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-navy btn-sm">Login Admin / Instruktur</a>
                 @endauth
             </div>
         </div>

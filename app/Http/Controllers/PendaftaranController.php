@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PendaftaranRequest;
 use App\Models\PesertaPkl;
+use Illuminate\Support\Facades\Auth;
 
 class PendaftaranController extends Controller
 {
@@ -26,11 +27,11 @@ class PendaftaranController extends Controller
         // Simpan foto ke storage/app/private/foto_peserta (tidak bisa diakses publik)
         $data['foto'] = $request->file('foto')->store('foto_peserta', 'local');
 
-        PesertaPkl::create($data);
+        $peserta = PesertaPkl::create($data);
+        Auth::guard('peserta')->login($peserta);
+        $request->session()->regenerate();
+        sweetalert()->success('Akun berhasil dibuat. Logbook tersedia setelah pendaftaran diterima.');
 
-        sweetalert()->success('Pendaftaran berhasil dikirim. Silakan menunggu validasi dari admin.');
-
-        return redirect()
-            ->route('landing');
+        return redirect()->route('peserta.dashboard');
     }
 }

@@ -17,26 +17,42 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses login admin.
-     * Pakai Auth::attempt() bawaan Laravel (tanpa package auth tambahan).
+     * Staff login through the web guard and Spatie roles.
      */
     public function login(LoginRequest $request)
     {
-        $credentials = $request->validated();
+        return $this->authenticate($request, ['admin', 'instruktur']);
+    }
 
-        if (Auth::attempt($credentials)) {
-            // Regenerate session untuk cegah session fixation
+    public function showPesertaLogin()
+    {
+        return view('auth.login-peserta');
+    }
+
+    public function loginPeserta(LoginRequest $request)
+    {
+        if (Auth::guard('peserta')->attempt($request->validated())) {
             $request->session()->regenerate();
-
-            sweetalert()->success('Berhasil masuk!', ['title' => 'Selamat datang kembali, Admin.']);
-
-            return redirect()->intended('/admin/dashboard');
+            return redirect()->route('peserta.dashboard');
         }
 
-        // Kredensial salah
+        return back()->withInput($request->only('email'))
+            ->withErrors(['email' => 'Email atau password peserta salah.']);
+    }
+
+    private function authenticate(LoginRequest $request, array $roles)
+    {
+        if (Auth::attempt($request->validated())) {
+            $user = Auth::user();
+            if ($user->hasAnyRole($roles)) {
+                $request->session()->regenerate();
+                return redirect($user->hasRole('instruktur') ? route('instruktur.dashboard') : route('dashboard'));
+            }
+            Auth::guard('web')->logout();
+        }
         return back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => 'Email atau password salah.']);
+            ->withErrors(['email' => 'Email/password salah atau akun tidak sesuai dengan halaman login ini.']);
     }
 
     /**
@@ -44,13 +60,21 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         sweetalert()->success('Berhasil keluar!', ['title' => 'Sampai jumpa lagi.']);
 
-        return redirect('/login');
+        return redirect()->route('login');
+    }
+
+    public function logoutPeserta(Request $request)
+    {
+        Auth::guard('peserta')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('login.siswa');
     }
 }

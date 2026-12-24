@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DataPesertaController;
 use App\Http\Controllers\FotoController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PesertaPortalController;
+use App\Http\Controllers\LogbookValidasiController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PenerimaanPesertaController;
 use App\Http\Controllers\PengaturanController;
@@ -27,17 +29,46 @@ Route::get('/sertifikat/{token}/cetak', [SertifikatPklController::class, 'publik
     ->name('sertifikat.publik-cetak');
 
 // ===== Route autentikasi admin =====
-Route::middleware('guest')->group(function () {
+Route::middleware('guest:web')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
+Route::middleware('guest:peserta')->group(function () {
+    Route::get('/login-siswa', [AuthController::class, 'showPesertaLogin'])->name('login.siswa');
+    Route::post('/login-siswa', [AuthController::class, 'loginPeserta'])->middleware('throttle:5,1')->name('login.siswa.submit');
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
+    ->middleware('auth:web')
     ->name('logout');
+Route::post('/logout-peserta', [AuthController::class, 'logoutPeserta'])
+    ->middleware('auth:peserta')
+    ->name('logout.siswa');
+
+Route::middleware('auth:peserta')->prefix('peserta')->name('peserta.')->group(function () {
+    Route::get('/dashboard', [PesertaPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profil', [PesertaPortalController::class, 'edit'])->name('profil');
+    Route::put('/profil', [PesertaPortalController::class, 'update'])->name('profil.update');
+    Route::get('/logbook', [PesertaPortalController::class, 'logbooks'])->name('logbook');
+    Route::post('/logbook', [PesertaPortalController::class, 'storeLogbook'])->name('logbook.store');
+});
+
+Route::prefix('instruktur')->middleware(['auth:web', 'role:instruktur'])->name('instruktur.')->group(function () {
+    Route::get('/dashboard', fn () => redirect()->route('instruktur.logbook.index'))->name('dashboard');
+    Route::get('/logbook', [LogbookValidasiController::class, 'index'])->name('logbook.index');
+    Route::patch('/logbook/{logbook}', [LogbookValidasiController::class, 'validateLogbook'])->name('logbook.validasi');
+    Route::get('/sertifikat', [SertifikatPklController::class, 'index'])->name('sertifikat.index');
+    Route::get('/sertifikat/buat/{id_peserta}', [SertifikatPklController::class, 'create'])->name('sertifikat.create');
+    Route::post('/sertifikat/buat/{id_peserta}', [SertifikatPklController::class, 'store'])->name('sertifikat.store');
+    Route::get('/sertifikat/{id}/edit', [SertifikatPklController::class, 'edit'])->name('sertifikat.edit');
+    Route::put('/sertifikat/{id}', [SertifikatPklController::class, 'update'])->name('sertifikat.update');
+});
 
 // ===== Route admin (wajib login) =====
-Route::prefix('admin')->middleware('auth')->group(function () {
+Route::prefix('admin')->middleware(['auth:web', 'role:admin'])->group(function () {
+    Route::get('/logbook', [LogbookValidasiController::class, 'index'])->name('logbook.index');
+    Route::patch('/logbook/{logbook}', [LogbookValidasiController::class, 'validateLogbook'])->name('logbook.validasi');
     Route::get('/dashboard', function () {
         return view('admin.dashboard', [
             'totalMenunggu' => PesertaPkl::where('status_pendaftaran', 'pending')->count(),

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->hasRole('instruktur') ? 'layouts.instruktur' : 'layouts.admin')
 
 @section('title', 'Edit Sertifikat')
 
@@ -10,7 +10,7 @@
                 Nomor: {{ $sertifikat->nomor_sertifikat }}
             </p>
         </div>
-        <a href="{{ route('sertifikat.index') }}" class="btn btn-outline-navy btn-sm">
+        <a href="{{ Auth::user()->hasRole('instruktur') ? route('instruktur.sertifikat.index') : route('sertifikat.index') }}" class="btn btn-outline-navy btn-sm">
             &larr; Kembali
         </a>
     </div>
@@ -25,7 +25,7 @@
         </div>
     @endif
 
-    <form action="{{ route('sertifikat.update', $sertifikat->id) }}" method="POST">
+    <form action="{{ Auth::user()->hasRole('instruktur') ? route('instruktur.sertifikat.update', $sertifikat->id) : route('sertifikat.update', $sertifikat->id) }}" method="POST">
         @csrf
         @method('PUT')
 

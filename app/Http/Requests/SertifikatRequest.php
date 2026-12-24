@@ -39,14 +39,14 @@ class SertifikatRequest extends FormRequest
             // Mata pelajaran & hasil: wajib minimal 1, sisanya opsional
             'mata_pelajaran1' => 'required|string|max:100',
             'hasil1' => 'required|numeric',
-            'mata_pelajaran2' => 'nullable|string|max:100',
-            'hasil2' => 'nullable|numeric',
-            'mata_pelajaran3' => 'nullable|string|max:100',
-            'hasil3' => 'nullable|numeric',
-            'mata_pelajaran4' => 'nullable|string|max:100',
-            'hasil4' => 'nullable|numeric',
-            'mata_pelajaran5' => 'nullable|string|max:100',
-            'hasil5' => 'nullable|numeric',
+            'mata_pelajaran2' => 'nullable|required_with:hasil2|string|max:100',
+            'hasil2' => 'nullable|required_with:mata_pelajaran2|numeric',
+            'mata_pelajaran3' => 'nullable|required_with:hasil3|string|max:100',
+            'hasil3' => 'nullable|required_with:mata_pelajaran3|numeric',
+            'mata_pelajaran4' => 'nullable|required_with:hasil4|string|max:100',
+            'hasil4' => 'nullable|required_with:mata_pelajaran4|numeric',
+            'mata_pelajaran5' => 'nullable|required_with:hasil5|string|max:100',
+            'hasil5' => 'nullable|required_with:mata_pelajaran5|numeric',
         ];
     }
 

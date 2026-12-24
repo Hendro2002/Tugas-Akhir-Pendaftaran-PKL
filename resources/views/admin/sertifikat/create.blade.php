@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->hasRole('instruktur') ? 'layouts.instruktur' : 'layouts.admin')
 
 @section('title', 'Buat Sertifikat')
 
@@ -10,7 +10,7 @@
                 Data peserta terisi otomatis. Lengkapi nomor sertifikat, mata pelajaran, dan nilai.
             </p>
         </div>
-        <a href="{{ route('data-peserta.index') }}" class="btn btn-outline-navy btn-sm">
+        <a href="{{ Auth::user()->hasRole('instruktur') ? route('instruktur.sertifikat.index') : route('data-peserta.index') }}" class="btn btn-outline-navy btn-sm">
             &larr; Kembali
         </a>
     </div>
@@ -25,7 +25,7 @@
         </div>
     @endif
 
-    <form action="{{ route('sertifikat.store', $peserta->id_peserta_pkl) }}" method="POST">
+    <form action="{{ Auth::user()->hasRole('instruktur') ? route('instruktur.sertifikat.store', $peserta->id_peserta_pkl) : route('sertifikat.store', $peserta->id_peserta_pkl) }}" method="POST">
         @csrf
 
         {{-- Data auto-fill dari peserta (readonly) --}}

@@ -77,6 +77,7 @@
                         <th>NIS</th>
                         <th>Asal Sekolah</th>
                         <th>Tanggal Terbit</th>
+                        <th>Verifikasi Cetak</th>
                         <th>Status Kirim</th>
                         <th class="col-extra d-none">Tempat Lahir</th>
                         <th class="col-extra d-none">Tanggal Lahir</th>
@@ -108,6 +109,7 @@
                             <td class="nowrap">{{ $s->nis }}</td>
                             <td><span class="clip" title="{{ $s->asal_sekolah }}">{{ $s->asal_sekolah }}</span></td>
                             <td class="nowrap">{{ $s->tanggal_terbit?->format('d-m-Y') }}</td>
+                            <td class="nowrap"><span class="badge {{ $s->siap_cetak ? 'text-bg-success' : 'text-bg-warning' }}">{{ $s->siap_cetak ? 'Siap cetak' : 'Belum siap' }}</span></td>
                             <td class="nowrap">
                                 @if ($s->status_kirim === 'belum_terkirim')
                                     <span class="badge text-bg-secondary">Belum Terkirim</span>
@@ -138,12 +140,13 @@
                             <td class="aksi">
                                 <a href="{{ route('sertifikat.show', $s->id) }}"
                                     class="btn btn-sm btn-outline-navy">Lihat</a>
-                                <a href="{{ route('sertifikat.cetak', $s->id) }}" class="btn btn-sm btn-navy"
-                                    target="_blank">Cetak</a>
-                                <a href="{{ route('sertifikat.cetak-print-depan', $s->id) }}"
-                                    class="btn btn-sm btn-outline-navy" target="_blank">Print Depan</a>
-                                <a href="{{ route('sertifikat.cetak-nilai', $s->id) }}"
-                                    class="btn btn-sm btn-outline-navy" target="_blank">Print Nilai</a>
+                                @if ($s->siap_cetak)
+                                    <a href="{{ route('sertifikat.cetak', $s->id) }}" class="btn btn-sm btn-navy" target="_blank">Cetak</a>
+                                    <a href="{{ route('sertifikat.cetak-print-depan', $s->id) }}" class="btn btn-sm btn-outline-navy" target="_blank">Print Depan</a>
+                                    <a href="{{ route('sertifikat.cetak-nilai', $s->id) }}" class="btn btn-sm btn-outline-navy" target="_blank">Print Nilai</a>
+                                @else
+                                    <span class="badge text-bg-warning">Lengkapi mapel & nilai</span>
+                                @endif
                                 <button type="button" class="btn btn-sm btn-orange btn-kirim-sertifikat"
                                     data-bs-toggle="modal" data-bs-target="#modalKirimSertifikat"
                                     data-nama="{{ $s->nama }}" data-status="{{ $s->status_kirim }}"

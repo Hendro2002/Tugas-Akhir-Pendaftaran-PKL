@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Admin - SIM PKL Elmuna</title>
+    <title>Login - SIM PKL Elmuna</title>
     <link rel="icon" href="{{ asset('img/icon1.webp') }}" type="image/webp">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -111,7 +111,7 @@
     <div class="login-card">
         <div class="login-header">
             <a href="{{ url('/') }}"><img src="{{ asset('img/elmuna2.webp') }}" alt="Logo Elmuna"></a>
-            <h4>Login Admin</h4>
+            <h4>Login Admin / Instruktur</h4>
         </div>
 
         <div class="login-body">

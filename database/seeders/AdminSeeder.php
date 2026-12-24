@@ -10,10 +10,11 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
+        User::updateOrCreate(['email' => 'admin@admin.com'], [
             'name' => 'admin',
             'email' => 'admin@admin.com',
             'password' => Hash::make('password'),
         ]);
+        User::where('email', 'admin@admin.com')->firstOrFail()->syncRoles(['admin']);
     }
 }

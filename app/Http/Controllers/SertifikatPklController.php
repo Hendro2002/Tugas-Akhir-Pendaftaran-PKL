@@ -24,6 +24,13 @@ class SertifikatPklController extends Controller
     {
         $sertifikat = $this->querySertifikat($request)->paginate(25)->withQueryString();
 
+        if (auth()->user()->hasRole('instruktur')) {
+            $tersedia = PesertaPkl::where('status_pendaftaran', 'diterima')
+                ->whereNotIn('nis', SertifikatPkl::select('nis'))
+                ->orderBy('nama')->get();
+            return view('instruktur.sertifikat', compact('sertifikat', 'tersedia'));
+        }
+
         return view('admin.sertifikat.index', compact('sertifikat'));
     }
 
@@ -65,8 +72,7 @@ class SertifikatPklController extends Controller
 
         sweetalert()->success('Sertifikat untuk "'.$data['nama'].'" berhasil dibuat.');
 
-        return redirect()
-            ->route('sertifikat.index');
+        return redirect()->route(auth()->user()->hasRole('instruktur') ? 'instruktur.sertifikat.index' : 'sertifikat.index');
     }
 
     /**
@@ -86,22 +92,35 @@ class SertifikatPklController extends Controller
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
 
+        if (auth()->user()->hasRole('instruktur')) {
+            return view('instruktur.sertifikat-edit', compact('sertifikat'));
+        }
+
         return view('admin.sertifikat.edit', compact('sertifikat'));
     }
 
     /**
      * Simpan perubahan sertifikat.
      */
-    public function update(SertifikatRequest $request, $id)
+    public function update(Request $request, $id)
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
 
-        $sertifikat->update($request->validated());
+        if (auth()->user()->hasRole('instruktur')) {
+            $rules = [];
+            for ($index = 1; $index <= 5; $index++) {
+                $rules['mata_pelajaran'.$index] = $index === 1 ? 'required|string|max:100' : 'nullable|required_with:hasil'.$index.'|string|max:100';
+                $rules['hasil'.$index] = $index === 1 ? 'required|numeric' : 'nullable|required_with:mata_pelajaran'.$index.'|numeric';
+            }
+            $sertifikat->update($request->validate($rules));
+            return redirect()->route('instruktur.sertifikat.index')->with('success', 'Nilai dan mata pelajaran berhasil diperbarui.');
+        }
+
+        $sertifikat->update($request->validate((new SertifikatRequest)->rules()));
 
         sweetalert()->success('Sertifikat "'.$sertifikat->nama.'" berhasil diperbarui.');
 
-        return redirect()
-            ->route('sertifikat.index');
+        return redirect()->route('sertifikat.index');
     }
 
     /**
@@ -129,6 +148,7 @@ class SertifikatPklController extends Controller
     public function cetak($id)
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum memiliki pasangan mata pelajaran dan nilai yang lengkap.');
 
         return view('admin.sertifikat.cetak-print', compact('sertifikat'));
     }
@@ -140,6 +160,7 @@ class SertifikatPklController extends Controller
     public function cetakPrintDepan($id)
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap cetak.');
 
         return view('admin.sertifikat.print-depan', compact('sertifikat'));
     }
@@ -150,6 +171,7 @@ class SertifikatPklController extends Controller
     public function cetakNilai($id)
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap cetak.');
 
         return view('admin.sertifikat.print-nilai', compact('sertifikat'));
     }
@@ -161,6 +183,7 @@ class SertifikatPklController extends Controller
     public function kirim($id)
     {
         $sertifikat = SertifikatPkl::findOrFail($id);
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap dikirim.');
 
         // Link langsung ke halaman cetak (A4 landscape, auto-print) agar siswa bisa cetak mandiri.
         $linkDownload = url('/sertifikat/'.$sertifikat->token.'/cetak');
@@ -197,6 +220,7 @@ class SertifikatPklController extends Controller
     public function publik($token)
     {
         $sertifikat = SertifikatPkl::where('token', $token)->firstOrFail();
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap dicetak.');
 
         return view('sertifikat.publik', compact('sertifikat'));
     }
@@ -207,6 +231,7 @@ class SertifikatPklController extends Controller
     public function publikCetak($token)
     {
         $sertifikat = SertifikatPkl::where('token', $token)->firstOrFail();
+        abort_unless($sertifikat->siap_cetak, 403, 'Sertifikat belum siap dicetak.');
 
         return view('admin.sertifikat.cetak-print', compact('sertifikat'));
     }

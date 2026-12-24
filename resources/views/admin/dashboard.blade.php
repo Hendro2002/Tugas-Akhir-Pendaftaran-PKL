@@ -64,6 +64,12 @@
                             'ket' => 'Buat, cetak & kirim sertifikat',
                             'warna' => '#123B63',
                         ],
+                        [
+                            'url' => route('logbook.index'),
+                            'judul' => 'Validasi Logbook',
+                            'ket' => 'Tinjau dan validasi kegiatan harian',
+                            'warna' => '#F47B20',
+                        ],
                     ];
                 @endphp
                 @foreach ($menu as $m)

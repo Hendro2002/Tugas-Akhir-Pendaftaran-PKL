@@ -42,6 +42,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'peserta' => [
+            'driver' => 'session',
+            'provider' => 'peserta',
+        ],
     ],
 
     /*
@@ -65,6 +69,10 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'peserta' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\PesertaPkl::class,
         ],
 
         // 'users' => [
